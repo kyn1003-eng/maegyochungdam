@@ -138,3 +138,10 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-photo-tel{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(249,85,15,.95);color:#fff;font-weight:800;font-size:clamp(13px,1.2vw,15px);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .zb-photo-tel small{font-size:11px;font-weight:700;opacity:.95}
 .zb-ask{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 투어 1단계 카카오톡 연결 */
+.zb-steps li.zb-step-link{padding:0;background:#fff8cc;border:1px solid #fee500}
+.zb-step-link a{display:grid;gap:6px;padding:14px;text-decoration:none;color:inherit;border-radius:12px}
+.zb-step-link em{font-style:normal;font-weight:700;font-size:13px;color:#191919;background:#fee500;border-radius:999px;padding:4px 10px;justify-self:start}
+.zb-step-link a:hover b{text-decoration:underline}
+.zb-steps li.zb-step-link{gap:0}.zb-steps li.zb-step-link::before{margin:14px 0 0 14px}.zb-step-link a{padding-top:8px}
