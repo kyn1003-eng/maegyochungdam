@@ -1,0 +1,140 @@
+.zb-apt-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.zb-apt-btn{display:inline-flex;align-items:baseline;gap:6px;min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);font-size:15px}
+.zb-apt-btn b{font-weight:700}.zb-apt-btn small{font-size:12.5px;color:var(--muted)}
+.zb-apt-btn.main{border-color:#f3b9b4;background:var(--surface)}
+.zb-apt-btn:hover{border-color:var(--brand)}
+.zb-apt-btn[aria-current=page]{background:var(--brand-grad);border-color:var(--brand);color:#fff}
+.zb-apt-btn[aria-current=page] small{color:#ffe1de}
+button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
+.zb-item-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.zb-item-top{grid-template-columns:1fr}}
+.zb-gallery{display:grid;gap:10px}
+.zb-photo-main{position:relative;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--surface-2)}
+.zb-photo-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zb-photo-thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.zb-thumb{flex:0 0 auto;width:84px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:0;background:none;cursor:pointer}
+.zb-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.zb-side{display:grid;gap:10px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.zb-title{font-size:22px;margin:0;line-height:1.35}
+.zb-block{margin-top:28px;display:grid;gap:12px}
+.zb-block h2{font-size:20px;margin:0}
+.zb-desc{white-space:pre-line;line-height:1.75;font-size:15.5px;padding:18px;border-radius:var(--radius);background:var(--surface)}
+.zb-info{width:100%;border-collapse:collapse;font-size:15px}
+.zb-info th,.zb-info td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.zb-info th{width:34%;color:var(--muted);font-weight:600;white-space:nowrap}
+.zb-admin{margin-top:32px;padding:20px;border:2px dashed var(--brand);border-radius:var(--radius);display:grid;gap:12px;background:#fffafa}
+.zb-admin h2{font-size:18px;margin:0}.zb-admin h3{font-size:16px;margin:6px 0 0}
+.zb-admin-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.zb-file{display:none}
+.zb-fav{display:inline-flex;gap:8px;align-items:center;font-weight:700}
+.zb-fav input{width:20px;height:20px}
+.zb-admin-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.zb-admin-photo{display:grid;gap:6px}.zb-admin-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.zb-admin-photo div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.zb-ta{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:8px}
+.zb-msg{font-weight:700;color:var(--brand-deep);min-height:1.2em}
+.zb-note{font-size:13px;color:var(--muted);margin-top:10px}
+.zb-sell{display:grid;gap:18px;max-width:760px}
+.zb-sell fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px;margin:0}
+.zb-sell legend{font-weight:800;padding:0 6px}
+.zb-sell .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.zb-sell .grid2{grid-template-columns:1fr}}
+.zb-sell label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+.zb-sell label.f small{font-weight:400;color:var(--muted)}
+.zb-sell .req{color:var(--brand)}
+.zb-agree{display:grid;gap:8px;font-size:14px;line-height:1.6;background:var(--surface);border-radius:var(--radius);padding:14px}
+.zb-agree label{display:flex;gap:8px;align-items:center;font-weight:700}
+.zb-agree input{width:20px;height:20px}
+.zb-done{display:grid;gap:12px;padding:18px;border:2px solid var(--brand);border-radius:var(--radius);background:#fffafa}
+.zb-pre{white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.7;margin:0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.zb-intake{display:grid;gap:4px;margin-bottom:12px}
+.zb-admin[hidden],[data-apt-etc][hidden],[data-for][hidden]{display:none!important}
+/* 청담 색상 · 얇은 포인트선 */
+:root{--cd:#f9550f;--cd-soft:#fff3ec}
+.site-header{border-bottom:2px solid var(--cd)!important;box-shadow:0 1px 6px rgba(0,0,0,.04)!important}
+.hero{background:#fff!important;border-bottom:2px solid var(--cd)}
+.hero:after{display:none!important}
+.hero-top{box-shadow:none!important;border:1px solid #f3e2da}
+.hero h1 em{color:var(--cd)!important}
+.hero-meta b{color:var(--cd)!important}
+.section-head h2:before{width:4px!important;background:var(--cd)!important}
+.complex-card{border-top:2px solid var(--cd)!important;box-shadow:none!important}
+.nav a[aria-current=page]{box-shadow:inset 0 -2px 0 var(--cd)!important}
+.eyebrow{color:var(--cd)!important}
+.site-footer{background:#fff!important;border-top:2px solid var(--cd)}
+.nav a[href="sell.html"]{background:var(--cd);color:#fff!important;border-radius:999px;font-weight:800;padding:8px 16px!important;margin-left:4px}
+.nav a[href="sell.html"][aria-current=page]{box-shadow:none!important}
+.zb-sell-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;padding:16px 18px;border-radius:14px;background:var(--cd-soft);border:1px solid #fbd3c0;text-decoration:none;color:var(--ink)}
+.zb-sell-cta b{font-size:20px}.zb-sell-cta span{color:var(--ink-2);font-size:14.5px}
+.zb-sell-cta em{font-style:normal;background:var(--cd);color:#fff;font-weight:800;font-size:17px;padding:10px 20px;border-radius:999px}
+.hero .office-photo img{border-radius:14px;object-fit:cover;aspect-ratio:4/3;width:100%;height:auto}
+/* 매물 내놓기 */
+.zb-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.zb-quick-btn{display:grid;gap:2px;padding:14px 16px;border-radius:12px;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.zb-quick-btn b{font-size:17px}.zb-quick-btn span{font-size:13px;color:var(--muted)}
+.zb-quick-btn.call{background:var(--cd);border-color:var(--cd);color:#fff}.zb-quick-btn.call span{color:#ffe3d6}
+.zb-quick-btn.sms{border-color:var(--cd)}
+.zb-quick-btn.talk{background:#03c75a;border-color:#03c75a;color:#fff}.zb-quick-btn.talk span{color:#d9f7e6}
+.zb-quick-btn.talk.off{background:#e9eee9;border-color:#e9eee9;color:#6b6b70;cursor:default}.zb-quick-btn.talk.off span{color:#8b8f93}
+.zb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.zb-chips label{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:15px;background:#fff}
+.zb-chips input{position:absolute;opacity:0;pointer-events:none}
+.zb-chips label:has(input:checked){background:var(--cd);border-color:var(--cd);color:#fff}
+.zb-chips label:has(input:focus-visible){outline:3px solid var(--cd)}
+.zb-sell .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:600px){.zb-sell .grid3{grid-template-columns:1fr}}
+.zb-big{font-size:20px!important;min-height:54px}
+.zb-big-btn{min-height:58px!important;font-size:19px!important;background:var(--cd)!important;border-color:var(--cd)!important}
+[data-show][hidden]{display:none!important}
+
+/* 상호를 「매교역 청담공인중개사사무소」로 늘린 뒤 머리글이 넘치지 않게 */
+@media (min-width:901px){.site-header .brand-name{font-size:19px}}
+@media (max-width:1400px){.site-header .header-call{display:none}}
+@media (min-width:901px) and (max-width:1100px){.site-header .wrap{gap:12px}.site-header .nav a{padding:8px 6px;font-size:14px}.site-header .brand-name{font-size:17px}}
+@media (min-width:901px) and (max-width:960px){.site-header .wrap{gap:8px}.site-header .nav a{padding:8px 4px;font-size:13.5px}}
+
+.zb-quick-btn.kakao{background:#fee500;border-color:#fee500;color:#191919}.zb-quick-btn.kakao span{color:#5a4f00}
+/* 유튜브 카드 배경: 단지 일러스트 */
+.ch-thumb.yt.pic{background-size:auto 124%;background-position:center top;background-repeat:no-repeat;background-color:#2b2b2f}
+.ch-thumb.yt.pic .ch-big,.ch-thumb.yt.pic .ch-sub{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* 아파트별 매물 바로가기 접기 */
+.zb-fold{border:1px solid var(--line);border-radius:var(--radius,14px);background:#fff}
+.zb-fold-sum{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px}
+.zb-fold-sum::-webkit-details-marker{display:none}
+.zb-fold-sum h2{margin:0}
+.zb-fold-btn{flex:none;font-size:14px;font-weight:700;color:var(--cd);border:1px solid var(--cd);border-radius:999px;padding:7px 14px;white-space:nowrap}
+.zb-fold-btn::after{content:" ▾"}
+.zb-fold[open] .zb-fold-btn::after{content:" ▴"}
+.zb-fold .zb-fold-btn .c,.zb-fold[open] .zb-fold-btn .o{display:none}
+.zb-fold[open] .zb-fold-btn .c{display:inline}
+.zb-fold-body{padding:0 20px 20px}
+/* 첫 화면 바로 찾기 */
+.zb-quickfind{gap:12px}
+.zb-qf-row{display:flex;gap:12px;align-items:flex-start}
+.zb-qf-label{flex:none;width:36px;padding-top:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.zb-qf-btns{display:flex;flex-wrap:wrap;gap:8px}
+.zb-qf-note{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
+.zb-qf-note a{color:var(--cd);font-weight:700;text-decoration:none;white-space:nowrap}
+/* 집보기 예약 서비스 */
+.zb-tour{border:1px solid var(--line);border-top:3px solid var(--cd);border-radius:var(--radius,14px);background:#fff;padding:24px;display:grid;gap:18px}
+.zb-tour-head{display:grid;gap:8px}.zb-tour-head h2{margin:0}.zb-tour-head p{margin:0;color:var(--ink-2);line-height:1.65;word-break:keep-all}
+.zb-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:st}
+.zb-steps li{counter-increment:st;display:grid;gap:6px;align-content:start;padding:14px;border-radius:12px;background:var(--surface)}
+.zb-steps li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--cd);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.zb-steps b{font-size:15.5px}.zb-steps span{font-size:13.5px;color:var(--ink-2);line-height:1.55;word-break:keep-all}
+.zb-tour-note{margin:0;font-size:13.5px;color:var(--muted);word-break:keep-all}
+@media (max-width:1000px){.zb-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.zb-steps{grid-template-columns:1fr}.zb-tour{padding:18px}}
+/* 매물 내놓기 + 집보기 예약 나란히 */
+.zb-cta-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.zb-cta-pair .zb-sell-cta{margin-top:0;align-content:center}
+.zb-cta-pair .zb-sell-cta b{font-size:18px}
+.zb-cta-pair .zb-sell-cta span span{font-size:13.5px}
+.zb-cta-pair .zb-sell-cta em{font-size:16px;padding:9px 16px}
+.zb-sell-cta.tour{background:#fff;border-color:var(--cd)}
+@media (max-width:600px){.zb-cta-pair{gap:8px}.zb-cta-pair .zb-sell-cta{padding:14px 12px;gap:10px}.zb-cta-pair .zb-sell-cta b{font-size:16px}.zb-cta-pair .zb-sell-cta span span{font-size:12.5px}.zb-cta-pair .zb-sell-cta em{font-size:15px;padding:9px 14px;width:100%;text-align:center}}
+/* 사무소 사진 위 전화번호 */
+.office-photo{position:relative}
+.zb-photo-tel{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(249,85,15,.95);color:#fff;font-weight:800;font-size:clamp(13px,1.2vw,15px);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.zb-photo-tel small{font-size:11px;font-weight:700;opacity:.95}
+.zb-ask{display:grid;grid-template-columns:1fr 1fr;gap:8px}

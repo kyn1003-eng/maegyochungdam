@@ -1,0 +1,422 @@
+/* 매교역청담부동산 — 직방 광고 매물 화면 (data/zb.json + 사진·설명·추천은 사이트 저장소) */
+(function () {
+  'use strict';
+  var TEL = 'tel:01080096252';
+  var MAIN = ['skview', 'hillstate', 'ipark-xi', 'palucid'];
+  var REGION = { skview: '수원시 팔달구', hillstate: '수원시 팔달구', 'ipark-xi': '수원시 팔달구', palucid: '수원시 권선구' };
+  var state = { data: null, meta: {}, db: null, assets: null, canEdit: false };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'cls') n.className = v;
+      else if (k === 'style') n.setAttribute('style', v);
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function won(v) {
+    v = +v || 0;
+    if (v < 10000) return v.toLocaleString('ko-KR');
+    var e = Math.floor(v / 10000), m = v % 10000;
+    return e + '억' + (m ? ' ' + m.toLocaleString('ko-KR') : '');
+  }
+  function priceText(it) {
+    if (it.deal === '월세') return won(it.deposit) + ' / ' + it.rent;
+    if (it.deal === '전세') return won(it.deposit);
+    return won(it.price);
+  }
+  function priceLong(it) {
+    if (it.deal === '월세') return '보증금 ' + won(it.deposit) + '만원 / 월 ' + it.rent + '만원';
+    return (it.deal === '전세' ? '전세 ' : '매매 ') + won(it.deal === '전세' ? it.deposit : it.price) + '만원';
+  }
+  function meta(id) { return state.meta[id] || {}; }
+  function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
+  function cover(it) {
+    var m = meta(it.id);
+    if (m.photos && m.photos.length) return { src: m.photos[0].url, real: true };
+    return { src: 'img/apt-' + it.key + '.svg', real: false };
+  }
+  function dealCls(d) { return d === '매매' ? '매매' : d === '전세' ? '전세' : '월세'; }
+
+  function card(it) {
+    var c = cover(it), m = meta(it.id);
+    var badges = el('div', { cls: 'badges' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal })]);
+    if (m.featured) badges.appendChild(el('span', { cls: 'badge pick', text: '추천' }));
+    if (m.hidden) badges.appendChild(el('span', { cls: 'badge', style: 'background:#555;color:#fff', text: '내림' }));
+    var spec = (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor;
+    return el('a', {
+      cls: 'listing-card zb-card', href: 'item.html#' + it.id,
+      'data-deal': it.deal, 'data-cx': it.cx, 'data-pyeong': it.pyeong ? it.pyeong + '평' : '',
+      'data-price': it.deal === '매매' ? it.price : it.deposit, 'data-rent': it.rent,
+      'data-floor': it.lvl || '', 'data-dir': it.dir, 'data-move': '', 'data-date': it.date
+    }, [
+      el('div', { cls: 'thumb' }, [
+        el('img', { src: c.src, alt: it.apt + ' ' + it.deal + (c.real ? ' 매물 사진' : ' 단지 일러스트'), loading: 'lazy', decoding: 'async', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }),
+        badges
+      ]),
+      el('div', { cls: 'card-body' }, [
+        el('div', { cls: 'card-name' }, [el('span', { text: it.apt }), el('span', { text: it.pyeong ? it.pyeong + '평' : '' })]),
+        el('div', { cls: 'card-price t-' + dealCls(it.deal), text: priceText(it) }),
+        el('div', { cls: 'card-spec num', text: spec }),
+        el('div', { cls: 'card-title', text: it.summary }),
+        el('div', { cls: 'card-no num', text: '매물번호 ' + it.id })
+      ])
+    ]);
+  }
+  function sortItems(list) {
+    return list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (+b.id - +a.id); });
+  }
+  function itemsOf(key) { return live().filter(function (i) { return !key || i.key === key || (key === 'others' && MAIN.indexOf(i.key) < 0); }); }
+
+  /* ---------- 메인: 추천 매물 + 아파트 단추 ---------- */
+  /* 메인 추천 15개: 매교역 4개 단지 10개 + 매교역 외 단지 5개(한일베라체·동문굿모닝힐·효성해링턴·인계푸르지오 우선) */
+  var OTHER_PREF = ['c04', 'c07', 'c10', 'c03'];
+  function roundRobin(list, keys, n) {
+    var by = {}, out = [];
+    list.forEach(function (i) { (by[i.key] = by[i.key] || []).push(i); });
+    var order = keys.filter(function (k) { return by[k]; });
+    Object.keys(by).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    var main = order.filter(function (k) { return keys.indexOf(k) >= 0; });
+    var rest = order.filter(function (k) { return keys.indexOf(k) < 0; });
+    function take(ks) {
+      var moved = true;
+      while (out.length < n && moved) {
+        moved = false;
+        ks.forEach(function (k) { if (out.length < n && by[k].length) { out.push(by[k].shift()); moved = true; } });
+      }
+    }
+    take(main); take(rest);
+    return out;
+  }
+  function pickGroup(all, isMain, n) {
+    var group = all.filter(function (i) { return (MAIN.indexOf(i.key) >= 0) === isMain; });
+    var picked = group.filter(function (i) { return meta(i.id).featured; });
+    picked.sort(function (a, b) { return (meta(a.id).featuredOrder || 99) - (meta(b.id).featuredOrder || 99); });
+    picked = picked.slice(0, n);
+    var left = group.filter(function (i) { return picked.indexOf(i) < 0; });
+    return picked.concat(roundRobin(left, isMain ? MAIN : OTHER_PREF, n - picked.length));
+  }
+  function featuredList() {
+    var all = sortItems(live());
+    return pickGroup(all, true, 10).concat(pickGroup(all, false, 5));
+  }
+  function renderAptButtons(box) {
+    if (!box) return;
+    box.textContent = '';
+    var keys = Object.keys(state.data.complexes);
+    keys.sort(function (a, b) {
+      var ia = MAIN.indexOf(a), ib = MAIN.indexOf(b);
+      if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return state.data.complexes[a].localeCompare(state.data.complexes[b], 'ko');
+    });
+    var cur = (location.hash || '').slice(1);
+    var isApt = document.body.getAttribute('data-zb-page') === 'apt';
+    if (isApt) box.appendChild(el('a', { cls: 'zb-apt-btn', href: 'apt.html#all', 'aria-current': (!cur || cur === 'all') ? 'page' : null }, [el('b', { text: '전체' }), el('small', { text: live().length + '건' })]));
+    keys.forEach(function (k) {
+      var n = itemsOf(k).length;
+      box.appendChild(el('a', { cls: 'zb-apt-btn' + (MAIN.indexOf(k) >= 0 ? ' main' : ''), href: 'apt.html#' + k, 'aria-current': isApt && cur === k ? 'page' : null },
+        [el('b', { text: state.data.complexes[k] }), el('small', { text: n + '건' })]));
+    });
+  }
+  function renderComplexCounts() {
+    document.querySelectorAll('[data-zb-count]').forEach(function (n) {
+      var p = n.getAttribute('data-zb-count').split('|');
+      n.textContent = itemsOf(p[0]).filter(function (i) { return i.deal === p[1]; }).length;
+    });
+    document.querySelectorAll('[data-zb-total]').forEach(function (n) { n.textContent = itemsOf(n.getAttribute('data-zb-total')).length + '건'; });
+    document.querySelectorAll('[data-zb-deal]').forEach(function (n) { var d = n.getAttribute('data-zb-deal'); n.textContent = live().filter(function (i) { return i.deal === d; }).length + '건'; });
+  }
+  function renderHome() {
+    var g = document.getElementById('zb-featured');
+    if (g) {
+      g.textContent = '';
+      featuredList().forEach(function (i) { g.appendChild(card(i)); });
+    }
+    renderAptButtons(document.getElementById('zb-apt-buttons'));
+    renderComplexCounts();
+    var hint = document.getElementById('zb-admin-hint');
+    if (hint) hint.hidden = !state.canEdit;
+  }
+
+  /* ---------- 아파트별 목록 ---------- */
+  var aptDeal = '';
+  function renderApt() {
+    var key = (location.hash || '#all').slice(1);
+    if (key !== 'all' && !state.data.complexes[key]) key = 'all';
+    renderAptButtons(document.getElementById('zb-apt-buttons'));
+    var name = key === 'all' ? '전체 매물' : state.data.complexes[key];
+    var h = document.getElementById('zb-apt-title'); if (h) h.textContent = name;
+    var r = document.getElementById('zb-apt-region'); if (r) r.textContent = key === 'all' ? '직방에 광고 중인 매교역청담부동산 매물' : (REGION[key] || '') ;
+    document.title = name + ' 매물 | 매교역청담부동산';
+    var list = sortItems(itemsOf(key === 'all' ? '' : key));
+    var tabs = document.getElementById('zb-deal-tabs');
+    if (tabs) {
+      tabs.textContent = '';
+      ['', '매매', '전세', '월세'].forEach(function (d) {
+        var n = d ? list.filter(function (i) { return i.deal === d; }).length : list.length;
+        tabs.appendChild(el('button', { type: 'button', cls: 'deal-tab', 'aria-current': aptDeal === d ? 'page' : null, onclick: function () { aptDeal = d; renderApt(); } }, [(d || '전체') + ' ' + n]));
+      });
+    }
+    if (aptDeal) list = list.filter(function (i) { return i.deal === aptDeal; });
+    var g = document.getElementById('zb-apt-grid'); g.textContent = '';
+    list.forEach(function (i) { g.appendChild(card(i)); });
+    var e = document.getElementById('zb-apt-empty'); if (e) e.hidden = list.length > 0;
+    var hb = document.getElementById('zb-hidden-box');
+    if (!hb) { hb = el('section', { id: 'zb-hidden-box', cls: 'zb-admin' }); g.parentNode.insertBefore(hb, g.nextSibling); }
+    hb.textContent = '';
+    var hid = state.canEdit && key === 'all' ? sortItems(state.data.items.filter(function (i) { return meta(i.id).hidden; })) : [];
+    hb.hidden = !hid.length;
+    if (hid.length) {
+      hb.appendChild(el('h2', { text: '홈페이지에서 내린 매물 ' + hid.length + '건' }));
+      hb.appendChild(el('p', { cls: 'small muted', text: '관리자에게만 보입니다. 매물을 누르고 «홈페이지에 다시 올리기»를 누르면 다시 보입니다.' }));
+      var hg = el('div', { cls: 'listing-grid' }); hid.forEach(function (i) { hg.appendChild(card(i)); }); hb.appendChild(hg);
+    }
+  }
+
+  /* ---------- 기존 목록 페이지(매매·전세·월세·검색·단지) ---------- */
+  function renderLists() {
+    document.querySelectorAll('[data-zb-list]').forEach(function (g) {
+      var f = {}; g.getAttribute('data-zb-list').split(';').forEach(function (kv) { var p = kv.split('='); if (p[1]) f[p[0]] = p[1]; });
+      var list = sortItems(live().filter(function (i) { return (!f.key || i.key === f.key) && (!f.deal || i.deal === f.deal); }));
+      g.textContent = '';
+      list.forEach(function (i) { g.appendChild(card(i)); });
+      var bar = document.querySelector('.result-bar b'); if (bar) bar.textContent = list.length;
+    });
+  }
+
+  /* ---------- 매물 상세 ---------- */
+  function row(k, v) { return el('tr', null, [el('th', { scope: 'row', text: k }), el('td', { text: v || '-' })]); }
+  function renderItem() {
+    var id = (location.hash || '').slice(1);
+    var it = state.data.items.filter(function (i) { return i.id === id; })[0];
+    var box = document.getElementById('zb-item'); box.textContent = '';
+    if (!it) {
+      box.appendChild(el('div', { cls: 'empty' }, [el('b', { text: '매물을 찾을 수 없습니다' }), el('a', { href: 'apt.html', text: '전체 매물 보기 →' })]));
+      return;
+    }
+    var m = meta(it.id);
+    if (m.hidden && !state.canEdit) {
+      box.appendChild(el('div', { cls: 'empty' }, [el('b', { text: '거래가 끝났거나 광고를 내린 매물입니다' }), el('a', { href: 'apt.html', text: '다른 매물 보기 →' })]));
+      return;
+    }
+    if (m.hidden) box.appendChild(el('p', { cls: 'zb-msg', text: '홈페이지에서 내린 매물입니다. 손님에게는 보이지 않습니다.' }));
+    document.title = it.apt + ' ' + it.deal + ' ' + priceText(it) + ' | 매교역청담부동산';
+    var crumb = document.getElementById('zb-crumb');
+    if (crumb) { crumb.textContent = ''; crumb.appendChild(el('a', { href: 'apt.html#' + it.key, text: it.apt })); crumb.appendChild(document.createTextNode(' › 매물번호 ' + it.id)); }
+
+    var photos = (m.photos || []).slice();
+    var main = el('div', { cls: 'zb-photo-main' });
+    var thumbs = el('div', { cls: 'zb-photo-thumbs' });
+    function show(src, alt) { main.textContent = ''; main.appendChild(el('img', { src: src, alt: alt })); }
+    if (photos.length) {
+      show(photos[0].url, it.apt + ' 매물 사진 1');
+      photos.forEach(function (p, idx) {
+        thumbs.appendChild(el('button', { type: 'button', cls: 'zb-thumb', 'aria-label': '사진 ' + (idx + 1) + ' 보기', onclick: function () { show(p.url, it.apt + ' 매물 사진 ' + (idx + 1)); } }, [el('img', { src: p.url, alt: '' })]));
+      });
+    } else {
+      show('img/apt-' + it.key + '.svg', it.apt + ' 단지 일러스트');
+    }
+    var gallery = el('div', { cls: 'zb-gallery' }, [main, photos.length > 1 ? thumbs : null,
+      el('p', { cls: 'small muted', text: photos.length ? '매물 사진 ' + photos.length + '장' : '실제 사진이 아닌 단지 일러스트입니다. 내부 사진은 상담 시 보여 드립니다.' })]);
+
+    var desc = (m.desc && m.desc.trim()) ? m.desc : [it.summary, ''].concat(it.features.map(function (f) { return '· ' + f; })).join('\n');
+    var info = el('table', { cls: 'zb-info' }, [el('tbody', null, [
+      row('단지명', it.apt), row('거래 형태', it.deal), row(it.deal === '월세' ? '보증금 / 월세' : it.deal === '전세' ? '전세금' : '매매가', priceLong(it)),
+      row('타입', it.type ? it.type + (it.pyeong ? ' (' + it.pyeong + '평형)' : '') : ''),
+      row('면적', it.exclusive ? (it.supply ? '공급 ' + it.supply + '㎡ / ' : '') + '전용 ' + it.exclusive + '㎡' : ''),
+      row('동 / 층', it.dong + ' ' + it.floor), row('방향', '거실 기준 ' + it.dir), row('방 / 욕실', it.rooms + '개 / ' + it.baths + '개'),
+      row('관리비', it.mgmt ? '월 평균 약 ' + (it.mgmt / 10000) + '만원' : ''), row('입주 가능일', it.movein === '즉시' ? '즉시 입주 가능' : it.movein),
+      row('매물 확인일', it.date), row('매물번호', it.id)
+    ])]);
+    var side = el('aside', { cls: 'zb-side' }, [
+      el('div', { cls: 'badges', style: 'position:static' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal }), m.featured ? el('span', { cls: 'badge pick', text: '추천' }) : null]),
+      el('h1', { cls: 'zb-title', text: it.apt + (it.pyeong ? ' ' + it.pyeong + '평' : '') }),
+      el('div', { cls: 'price-big t-' + dealCls(it.deal), text: priceText(it) }),
+      el('div', { cls: 'small muted', text: '단위: 만원 · 희망가(호가)' }),
+      el('div', { cls: 'small num', text: (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor }),
+      el('div', { cls: 'zb-ask' }, [
+        el('a', { cls: 'btn', href: KAKAO_URL, target: '_blank', rel: 'noopener', style: 'background:#fee500;border-color:#fee500;color:#191919', text: '카카오톡 문의' }),
+        el('a', { cls: 'btn', href: TALK_URL, target: '_blank', rel: 'noopener', style: 'background:#03c75a;border-color:#03c75a;color:#fff', text: '네이버 톡톡 문의' })]),
+      el('div', { cls: 'small num', text: '대표 휴대폰 010-8009-6252' }),
+      el('p', { cls: 'small muted', text: '정확한 동·호수는 상담 시 안내해 드립니다.' })
+    ]);
+    box.appendChild(el('div', { cls: 'zb-item-top' }, [gallery, side]));
+    box.appendChild(el('section', { cls: 'zb-block' }, [el('h2', { text: '매물 설명' }), el('div', { cls: 'zb-desc', text: desc })]));
+    box.appendChild(el('section', { cls: 'zb-block' }, [el('h2', { text: '매물 정보' }), info]));
+    box.appendChild(el('p', { cls: 'small muted', text: '매교역청담공인중개사사무소 · 대표 공인중개사 김양남 · 중개사무소 등록번호 41115-2026-00008 · 경기도 수원시 팔달구 세지로174번길 4, 1층 · 031-222-6252' }));
+
+    if (state.canEdit) box.appendChild(adminPanel(it, m));
+    var others = sortItems(itemsOf(it.key)).filter(function (i) { return i.id !== it.id; }).slice(0, 6);
+    if (others.length) {
+      var g = el('div', { cls: 'listing-grid' }); others.forEach(function (i) { g.appendChild(card(i)); });
+      box.appendChild(el('section', { cls: 'zb-block' }, [el('h2', { text: it.apt + ' 다른 매물' }), g]));
+    }
+  }
+
+  /* ---------- 관리자(편집 권한자만): 사진·설명·추천 ---------- */
+  function save(id, patch) {
+    var next = Object.assign({}, meta(id), patch, { updatedAt: new Date().toISOString() });
+    state.meta[id] = next;
+    return state.db.doc('listings/' + id).set(next);
+  }
+  function adminPanel(it, m) {
+    var msg = el('div', { cls: 'zb-msg', role: 'status' });
+    function say(t) { msg.textContent = t; }
+    var file = el('input', { type: 'file', accept: 'image/*', multiple: true, cls: 'zb-file' });
+    var upBtn = el('button', { type: 'button', cls: 'btn gold', text: '사진 올리기' });
+    upBtn.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', async function () {
+      var files = Array.prototype.slice.call(file.files || []);
+      if (!files.length) return;
+      upBtn.disabled = true;
+      var photos = (meta(it.id).photos || []).slice();
+      try {
+        for (var i = 0; i < files.length; i++) {
+          say('사진 올리는 중… ' + (i + 1) + '/' + files.length);
+          var r = await state.assets.upload(files[i]);
+          photos.push({ id: r.id, url: r.url });
+        }
+        await save(it.id, { photos: photos });
+        say('사진 ' + files.length + '장을 올렸습니다.');
+        render();
+      } catch (e) { say('사진을 올리지 못했습니다. 다시 시도해 주세요.'); }
+      upBtn.disabled = false; file.value = '';
+    });
+    var list = el('div', { cls: 'zb-admin-photos' });
+    (m.photos || []).forEach(function (p, idx) {
+      list.appendChild(el('div', { cls: 'zb-admin-photo' }, [
+        el('img', { src: p.url, alt: '' }),
+        el('div', null, [
+          idx ? el('button', { type: 'button', cls: 'btn sm', text: '대표로', onclick: async function () { var ph = meta(it.id).photos.slice(); ph.splice(idx, 1); ph.unshift(p); await save(it.id, { photos: ph }); render(); } }) : el('span', { cls: 'small', text: '대표 사진' }),
+          el('button', { type: 'button', cls: 'btn sm danger', text: '빼기', onclick: async function () { var ph = meta(it.id).photos.slice(); ph.splice(idx, 1); await save(it.id, { photos: ph }); render(); } })
+        ])
+      ]));
+    });
+    var ta = el('textarea', { cls: 'zb-ta', rows: 8 });
+    ta.value = (m.desc && m.desc.trim()) ? m.desc : [it.summary, ''].concat(it.features.map(function (f) { return '· ' + f; })).join('\n');
+    var saveDesc = el('button', { type: 'button', cls: 'btn', text: '설명 저장', onclick: async function () { try { await save(it.id, { desc: ta.value }); say('설명을 저장했습니다.'); render(); } catch (e) { say('저장하지 못했습니다.'); } } });
+    var fav = el('label', { cls: 'zb-fav' }, [el('input', { type: 'checkbox', checked: !!m.featured }), ' 메인 «추천 매물»에 올리기']);
+    fav.querySelector('input').addEventListener('change', async function (ev) {
+      var on = ev.target.checked, n = Object.keys(state.meta).filter(function (k) { return state.meta[k].featured; }).length;
+      try { await save(it.id, { featured: on, featuredOrder: on ? n + 1 : null }); say(on ? '메인 추천 매물에 올렸습니다.' : '추천에서 뺐습니다.'); render(); } catch (e) { say('저장하지 못했습니다.'); }
+    });
+    var armed = false;
+    var hideBtn = el('button', { type: 'button', cls: 'btn sm danger', text: m.hidden ? '홈페이지에 다시 올리기' : '홈페이지에서 내리기', onclick: async function (ev) {
+      var b = ev.currentTarget;
+      if (!m.hidden && !armed) { armed = true; b.textContent = '한 번 더 누르면 내립니다'; setTimeout(function () { armed = false; b.textContent = '홈페이지에서 내리기'; }, 4000); return; }
+      try { await save(it.id, { hidden: !m.hidden, featured: m.hidden ? !!m.featured : false }); say(m.hidden ? '다시 올렸습니다.' : '홈페이지에서 내렸습니다. 손님에게는 더 이상 보이지 않습니다.'); render(); } catch (e) { say('저장하지 못했습니다.'); }
+    } });
+    return el('section', { cls: 'zb-admin' }, [
+      el('h2', { text: '관리자 · 이 매물 꾸미기' }),
+      el('p', { cls: 'small muted', text: '이 칸은 홈페이지를 편집할 수 있는 사람에게만 보입니다.' }),
+      el('div', { cls: 'zb-admin-row' }, [upBtn, file, fav]), list,
+      el('h3', { text: '매물 설명' }), ta, saveDesc,
+      el('h3', { text: '홈페이지 노출' }),
+      el('p', { cls: 'small muted', text: '거래가 끝난 매물은 바로 내려 주세요. 내린 매물은 «전체 매물» 화면 아래에서 다시 찾을 수 있습니다.' }),
+      hideBtn, msg
+    ]);
+  }
+
+
+  /* ---------- 매물 내놓기 ---------- */
+  var TALK_URL = 'https://talk.naver.com/ct/wy4inii'; /* 네이버 톡톡 채팅 주소(https://talk.naver.com/...)를 넣으면 톡톡 단추가 연결됩니다 */
+  var GU = {
+    '장안구': ['파장동','정자동','이목동','율전동','천천동','영화동','송죽동','조원동','연무동','상광교동','하광교동'],
+    '권선구': ['세류동','평동','고색동','오목천동','평리동','서둔동','구운동','탑동','금곡동','호매실동','곡반정동','권선동','장지동','대황교동','입북동','당수동'],
+    '팔달구': ['인계동','매교동','우만동','지동','화서동','고등동','교동','매산로1가','매산로2가','매산로3가','팔달로1가','팔달로2가','팔달로3가','남창동','영동','중동','구천동','남수동','매향동','북수동','신풍동','장안동'],
+    '영통구': ['매탄동','원천동','이의동','하동','영통동','신동','망포동']
+  };
+  function isMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer:coarse)').matches); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    try { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
+  }
+  var KAKAO_URL = 'https://open.kakao.com/o/se0zQ6hi'; /* 카카오톡 상담(오픈채팅) 주소 */
+  function kakaoBtn(text) {
+    return el('a', { cls: 'zb-quick-btn kakao', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { if (text) copy(text); } },
+      [el('b', { text: '카카오톡으로 보내기' }), el('span', { text: '내용이 복사됩니다 · 카카오톡 창에 붙여넣기' })]);
+  }
+  function talkBtn(text) {
+    if (!TALK_URL) return el('span', { cls: 'zb-quick-btn talk off' }, [el('b', { text: '네이버 톡톡' }), el('span', { text: '연결 준비 중' })]);
+    return el('a', { cls: 'zb-quick-btn talk', href: TALK_URL, target: '_blank', rel: 'noopener', onclick: function () { if (text) copy(text); } },
+      [el('b', { text: text ? '톡톡으로 보내기' : '네이버 톡톡' }), el('span', { text: text ? '내용이 복사됩니다 · 톡톡 창에 붙여넣기' : '톡톡으로 내놓기' })]);
+  }
+  function renderSell() {
+    var form = document.getElementById('zb-sell-form'); if (!form || form.dataset.ready) return;
+    form.dataset.ready = '1';
+    document.querySelectorAll('[data-talk]').forEach(function (a) { a.replaceWith(talkBtn('')); });
+    var gu = form.querySelector('[name=gu]'), dn = form.querySelector('[name=dongName]');
+    Object.keys(GU).forEach(function (g) { gu.appendChild(el('option', { value: g, text: g })); });
+    gu.addEventListener('change', function () { dn.textContent = ''; dn.appendChild(el('option', { value: '', text: '동 선택' })); (GU[gu.value] || []).forEach(function (d) { dn.appendChild(el('option', { value: d, text: d })); }); });
+    function sync() { var v = (form.querySelector('[name=apt]:checked') || {}).value; form.querySelectorAll('[data-show]').forEach(function (n) { n.hidden = n.getAttribute('data-show') !== v; }); }
+    form.querySelectorAll('[name=apt]').forEach(function (r) { r.addEventListener('change', sync); });
+    var out = document.getElementById('zb-sell-result');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = new FormData(form), g = function (k) { return String(f.get(k) || '').trim(); };
+      var phone = g('phone').replace(/[^0-9]/g, '');
+      out.textContent = '';
+      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      var ap = g('apt'), apt = ap === '직접 입력' ? g('aptEtc') : ap === '주소로 찾기' ? ['경기 수원시', g('gu'), g('dongName'), g('aptAddr')].filter(Boolean).join(' ') : ap;
+      var loc = [apt, g('dong') ? g('dong') + '동' : '', g('ho') ? g('ho') + '호' : ''].filter(Boolean).join(' ');
+      var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
+      var text = ['[매교역청담부동산 매물 내놓기]', loc ? '매물: ' + loc : '', g('deal') ? '거래: ' + g('deal') : '', g('memo') ? '내용: ' + g('memo') : '', g('name') ? '성함: ' + g('name') : '', '연락처: ' + pf].filter(Boolean).join('\n');
+      var btns = [kakaoBtn(text), talkBtn(text), el('button', { type: 'button', cls: 'zb-quick-btn copy', onclick: async function (e) { var ok = await copy(text); e.currentTarget.lastChild.textContent = ok ? '복사했습니다' : '아래 글을 직접 복사해 주세요'; } }, [el('b', { text: '내용 복사' }), el('span', { text: '카톡·톡톡에 붙여넣기' })])];
+      out.appendChild(el('div', { cls: 'zb-done' }, [
+        el('b', { text: '카카오톡이나 톡톡으로 보내기를 누르면 작성한 내용이 복사되고 상담 창이 열립니다. 창에 붙여넣기만 하시면 됩니다.' }),
+        el('pre', { cls: 'zb-pre', text: text }), el('div', { cls: 'zb-quick' }, btns)]));
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  function render() {
+    var page = document.body.getAttribute('data-zb-page');
+    if (page === 'home') renderHome();
+    if (page === 'apt') renderApt();
+    if (page === 'item') renderItem();
+    if (page === 'list') renderLists();
+    if (page === 'sell') renderSell();
+    document.querySelectorAll('[data-zb-n]').forEach(function (n) { n.textContent = live().length; });
+  }
+
+  function fixPhoneLinks() { document.querySelectorAll('a[href^="tel:"],a[href^="sms:"]').forEach(function (a) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }); }
+  async function boot() {
+    fixPhoneLinks();
+    try {
+      var r = await fetch('data/zb.json');
+      state.data = await r.json();
+    } catch (e) { return; }
+    try {
+      var asof = state.data.asof || '', ap = asof.split('-');
+      
+      if (ap.length === 3) {
+        document.querySelectorAll('[data-zb-asof]').forEach(function (n) { n.textContent = ap.join('.'); });
+        document.querySelectorAll('[data-zb-asof-ko]').forEach(function (n) { n.textContent = ap[0] + '년 ' + (+ap[1]) + '월 ' + (+ap[2]) + '일'; });
+      }
+    } catch (e) {}
+    try { var mr = await fetch('data/meta.json', { cache: 'no-store' }); if (mr.ok) state.meta = await mr.json(); } catch (e) {}
+    render();
+    window.addEventListener('hashchange', function () { aptDeal = ''; render(); window.scrollTo(0, 0); });
+    if (!window.claude || !window.claude.use) return;
+    try {
+      var db = await window.claude.use('db');
+      if (db) {
+        state.db = db;
+        var done = false, timer = setTimeout(function () { done = true; }, 10000);
+        db.collection('listings').onSnapshot(function (snap) {
+          clearTimeout(timer);
+          var mm = {}; snap.docs.forEach(function (d) { var did = d.id || (d.ref && d.ref.id) || ''; if (did) mm[did] = Object.assign({}, d.data()); });
+          state.meta = mm; render();
+        }, function () { clearTimeout(timer); });
+      }
+      var assets = await window.claude.use('assets');
+      if (assets && db) { state.assets = assets; state.canEdit = true; render(); }
+    } catch (e) { /* 저장소 없이도 화면은 그대로 보입니다 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
