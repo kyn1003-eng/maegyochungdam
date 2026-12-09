@@ -94,12 +94,25 @@
     take(main); take(rest);
     return out;
   }
+  /* 추천 기준: 로열층·즉시입주·인기 평형·남향·설명 있는 매물 우선, 층 문의 매물은 뒤로 */
+  function goodScore(i) {
+    var s = 0;
+    if (i.lvl === '고') s += 3; else if (i.lvl === '중') s += 2; else if (i.lvl === '저') s -= 1;
+    if (/문의/.test(i.floor || '')) s -= 3;
+    if (i.movein === '즉시') s += 2;
+    if (i.pyeong >= 30 && i.pyeong <= 36) s += 2; else if (i.pyeong >= 24 && i.pyeong < 30) s += 1;
+    if (/남/.test(i.dir || '')) s += 1;
+    if (i.summary && i.summary.length > 8) s += 1;
+    if (meta(i.id).photos && meta(i.id).photos.length) s += 3;
+    return s;
+  }
   function pickGroup(all, isMain, n) {
     var group = all.filter(function (i) { return (MAIN.indexOf(i.key) >= 0) === isMain; });
     var picked = group.filter(function (i) { return meta(i.id).featured; });
     picked.sort(function (a, b) { return (meta(a.id).featuredOrder || 99) - (meta(b.id).featuredOrder || 99); });
     picked = picked.slice(0, n);
     var left = group.filter(function (i) { return picked.indexOf(i) < 0; });
+    left.sort(function (a, b) { return goodScore(b) - goodScore(a); });
     return picked.concat(roundRobin(left, isMain ? MAIN : OTHER_PREF, n - picked.length));
   }
   function featuredList() {
