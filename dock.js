@@ -29,7 +29,6 @@
   };
   var items = [
     ['call', 'tel:01080096252', '전화', false],
-    ['sms', 'sms:01080096252', '문자', false],
     ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
