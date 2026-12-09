@@ -43,24 +43,9 @@
   });
   document.body.appendChild(nav);
 
-  /* 홈페이지가 다른 앱 화면 안에 열려 전화 연결이 막힐 때: 번호를 크게 보여 주고 복사할 수 있게 */
+  /* 다른 앱 화면 안에 열려 전화 연결이 막힐 때: 새 창으로 전화 연결 페이지를 열어 바로 다이얼로 넘김 */
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
   var callA = nav.querySelector('a.call');
-  if (framed && callA) {
-    callA.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      var old = document.getElementById('mc-call-sheet'); if (old) { old.remove(); return; }
-      var s = document.createElement('div'); s.id = 'mc-call-sheet';
-      s.style.cssText = 'position:fixed;right:max(76px,calc(env(safe-area-inset-right) + 76px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:51;background:#fff;border:1px solid #f0dcda;border-radius:16px;box-shadow:0 8px 24px rgba(90,8,10,.18);padding:14px 16px;display:grid;gap:8px;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;min-width:200px';
-      s.innerHTML = '<b style="font-size:13px;color:#6b6b70">대표 휴대폰</b><a href="tel:01080096252" target="_top" style="font-size:22px;font-weight:800;color:#b5151b;text-decoration:none">010-8009-6252</a><span style="font-size:13px;color:#6b6b70">사무실 031-222-6252</span><button type="button" style="border:0;border-radius:10px;padding:9px;background:#b5151b;color:#fff;font:inherit;font-weight:700">번호 복사</button>';
-      s.querySelector('button').onclick = function () {
-        var b = this;
-        function done() { b.textContent = '복사했습니다'; }
-        if (navigator.clipboard) navigator.clipboard.writeText('010-8009-6252').then(done, function () { b.textContent = '길게 눌러 복사해 주세요'; });
-        else b.textContent = '길게 눌러 복사해 주세요';
-      };
-      document.body.appendChild(s);
-    });
-  }
+  if (framed && callA) { callA.href = 'https://maegyochungdam.com/call.html'; callA.target = '_blank'; callA.rel = 'noopener'; }
 })();
