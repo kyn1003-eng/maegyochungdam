@@ -12,6 +12,7 @@
     '#mc-dock .kakao i{background:#fee500;color:#3c1e1e}' +
     '#mc-dock .talk i{background:#03c75a;color:#fff}' +
     '#mc-dock .blog i{background:#fff;color:#03c75a;border:1.5px solid #03c75a}' +
+    '#mc-dock .yt i{background:#fff;color:#e1251b;border:1.5px solid #e1251b}' +
     '#mc-dock .home i{background:#fff5f4;color:#b5151b;border:1.5px solid #f3b9b4}' +
     '#mc-dock .call{color:#b5151b}' +
     '.contact-bar{display:none!important}' +
@@ -25,6 +26,7 @@
     kakao: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 5.9l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9-3.2 9-7.1S17.1 4 12 4z"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16c.6 0 1 .4 1 1v10c0 .6-.4 1-1 1h-8l-4.5 3.4c-.3.2-.7 0-.7-.4V17H4c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm4 4v5h1.6v-2.7L11.5 14H13V9h-1.6v2.7L9.5 9H8z"/></svg>',
     blog: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h9l5 5v13c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1zm8 1.5V9h4.5L13 4.5zM7 12v1.6h10V12H7zm0 3.4V17h7v-1.6H7z"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6h15c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-15c-.8 0-1.5-.7-1.5-1.5v-9C3 6.7 3.7 6 4.5 6zM10 9v6l5-3-5-3z"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5 3 10.6V20c0 .6.4 1 1 1h5.5v-5.5h5V21H20c.6 0 1-.4 1-1v-9.4l-9-7.1z"/></svg>'
   };
   var items = [
@@ -32,6 +34,7 @@
     ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
+    ['yt', 'https://www.youtube.com/channel/UCO542LmXn5EFLCnvHFq-dvA', '유튜브', true],
     ['home', 'apt.html#all', '매물', false]
   ];
   var nav = document.createElement('nav');
