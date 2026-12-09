@@ -181,11 +181,27 @@
     if (g) {
       g.textContent = '';
       featuredList().forEach(function (i) { g.appendChild(card(i)); });
+      fitFeatured(g);
+      if (!g._fitBound) { g._fitBound = true; window.addEventListener('resize', function () { fitFeatured(g); }); window.addEventListener('load', function () { fitFeatured(g); }); }
     }
     renderAptButtons(document.getElementById('zb-apt-buttons'));
     renderComplexCounts();
     var hint = document.getElementById('zb-admin-hint');
     if (hint) hint.hidden = !state.canEdit;
+  }
+
+  /* 추천 카드: 2줄만 보이고 칸 안에서 위아래로 넘겨 보기 */
+  function fitFeatured(g) {
+    var cards = g.children; if (!cards.length) return;
+    g.classList.add('zb-scrollbox'); g.style.maxHeight = '';
+    var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    var rows = 2;
+    var cut = cards[cols * rows];
+    if (!cut) { g.classList.remove('zb-scrollbox'); return; }
+    var top = cut.getBoundingClientRect().top - g.getBoundingClientRect().top + g.scrollTop;
+    if (top > 50) g.style.maxHeight = (top - 4) + 'px';
+    var note = document.getElementById('zb-scroll-note');
+    if (!note) { note = document.createElement('p'); note.id = 'zb-scroll-note'; note.className = 'zb-scroll-note'; note.textContent = '추천 매물 ' + cards.length + '개 · 칸 안에서 위아래로 넘겨 보세요'; g.parentNode.insertBefore(note, g.nextSibling); }
   }
 
   /* ---------- 아파트별 목록 ---------- */
