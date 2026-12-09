@@ -30,7 +30,7 @@
     ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
-    ['home', 'index.html#featured', '매물', false]
+    ['home', 'apt.html#all', '매물', false]
   ];
   var nav = document.createElement('nav');
   nav.id = 'mc-dock'; nav.setAttribute('aria-label', '빠른 연결');
