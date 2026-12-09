@@ -113,11 +113,28 @@
     picked = picked.slice(0, n);
     var left = group.filter(function (i) { return picked.indexOf(i) < 0; });
     left.sort(function (a, b) { return goodScore(b) - goodScore(a); });
-    return picked.concat(roundRobin(left, isMain ? MAIN : OTHER_PREF, n - picked.length));
+    var ex = settings().excludeKeys;
+    return picked.concat(roundRobin(left, (isMain ? MAIN : OTHER_PREF).filter(function (k) { return ex.indexOf(k) < 0; }), n - picked.length));
+  }
+  function settings() {
+    var s = state.meta._settings || {};
+    return { excludeKeys: s.excludeKeys || ['palucid'], minWolse: s.minWolse == null ? 2 : s.minWolse };
   }
   function featuredList() {
-    var all = sortItems(live());
-    return pickGroup(all, true, 10).concat(pickGroup(all, false, 5));
+    var st = settings();
+    var all = sortItems(live()).filter(function (i) { return st.excludeKeys.indexOf(i.key) < 0 || meta(i.id).featured; });
+    var list = pickGroup(all, true, 10).concat(pickGroup(all, false, 5));
+    /* 월세 매물이 최소 개수만큼 들어가게: 체크 안 한 비월세 매물 중 점수 낮은 것과 바꿈 */
+    var need = st.minWolse - list.filter(function (i) { return i.deal === '월세'; }).length;
+    if (need > 0) {
+      var cands = all.filter(function (i) { return i.deal === '월세' && list.indexOf(i) < 0; });
+      cands.sort(function (a, b) { return goodScore(b) - goodScore(a); });
+      for (var k = list.length - 1; k >= 0 && need > 0 && cands.length; k--) {
+        var it = list[k];
+        if (it.deal !== '월세' && !meta(it.id).featured) { list[k] = cands.shift(); need--; }
+      }
+    }
+    return list;
   }
   function renderAptButtons(box) {
     if (!box) return;
@@ -413,6 +430,8 @@
       }
     } catch (e) {}
     try { var mr = await fetch('data/meta.json', { cache: 'no-store' }); if (mr.ok) state.meta = await mr.json(); } catch (e) {}
+    /* 관리자 화면에서 고친 가격·요약 등 덮어쓰기 */
+    try { state.data.items.forEach(function (i) { var o = (state.meta[i.id] || {}).o; if (o) Object.keys(o).forEach(function (k) { if (o[k] !== '' && o[k] != null) i[k] = o[k]; }); }); } catch (e) {}
     render();
     window.addEventListener('hashchange', function () { aptDeal = ''; render(); window.scrollTo(0, 0); });
     if (!window.claude || !window.claude.use) return;
