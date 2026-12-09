@@ -148,3 +148,15 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 
 /* 사무소 간판 사진(정사각형에 가까움): 잘리지 않게 원래 비율로 */
 .hero .office-photo img{aspect-ratio:1069/1100;object-fit:cover}
+
+/* 메인 추천 카드: 작게 20개 */
+#zb-featured{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){#zb-featured{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){#zb-featured{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+#zb-featured .card-body{padding:8px 10px 10px;gap:2px}
+#zb-featured .card-price{font-size:18px}
+#zb-featured .card-name,#zb-featured .card-spec,#zb-featured .card-title{font-size:13px}
+#zb-featured .card-name{flex-wrap:wrap;gap:0 6px}
+#zb-featured .badge{font-size:11px;padding:2px 6px}
+#zb-featured .badges{left:6px;top:6px}
+#zb-featured .thumb{aspect-ratio:16/10}

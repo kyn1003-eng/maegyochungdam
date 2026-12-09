@@ -65,7 +65,7 @@
         el('div', { cls: 'card-price t-' + dealCls(it.deal), text: priceText(it) }),
         el('div', { cls: 'card-spec num', text: spec }),
         el('div', { cls: 'card-title', text: it.summary }),
-        el('div', { cls: 'card-no num', text: '매물번호 ' + it.id })
+        null
       ])
     ]);
   }
@@ -104,7 +104,21 @@
     if (/남/.test(i.dir || '')) s += 1;
     if (i.summary && i.summary.length > 8) s += 1;
     if (meta(i.id).photos && meta(i.id).photos.length) s += 3;
+    if (i.deal !== '매매') s += 1;
+    var md = medianOf(i);
+    if (md) { var v = priceVal(i); if (v < md * 0.97) s += 3; else if (v <= md) s += 1; }
     return s;
+  }
+  /* 같은 단지·거래·평형 매물의 가운데 가격과 비교해 싼 매물 우대 */
+  function priceVal(i) { return i.deal === '매매' ? i.price : i.deal === '전세' ? i.deposit : (i.rent || 0) + (i.deposit || 0) * 0.005; }
+  var _med = null;
+  function medianOf(i) {
+    if (!_med) {
+      _med = {}; var g = {};
+      live().forEach(function (x) { var k = x.key + '|' + x.deal + '|' + x.pyeong; (g[k] = g[k] || []).push(priceVal(x)); });
+      Object.keys(g).forEach(function (k) { var a = g[k].sort(function (p, q) { return p - q; }); if (a.length >= 3) _med[k] = a[Math.floor((a.length - 1) / 2)]; });
+    }
+    return _med[i.key + '|' + i.deal + '|' + i.pyeong] || 0;
   }
   function pickGroup(all, isMain, n) {
     var group = all.filter(function (i) { return (MAIN.indexOf(i.key) >= 0) === isMain; });
@@ -118,12 +132,12 @@
   }
   function settings() {
     var s = state.meta._settings || {};
-    return { excludeKeys: s.excludeKeys || ['palucid'], minWolse: s.minWolse == null ? 2 : s.minWolse };
+    return { excludeKeys: s.excludeKeys || ['palucid'], minWolse: s.minWolse == null ? 2 : s.minWolse, mainCount: s.mainCount || 14, otherCount: s.otherCount == null ? 6 : s.otherCount };
   }
   function featuredList() {
     var st = settings();
     var all = sortItems(live()).filter(function (i) { return st.excludeKeys.indexOf(i.key) < 0 || meta(i.id).featured; });
-    var list = pickGroup(all, true, 10).concat(pickGroup(all, false, 5));
+    var list = pickGroup(all, true, st.mainCount).concat(pickGroup(all, false, st.otherCount));
     /* 월세 매물이 최소 개수만큼 들어가게: 체크 안 한 비월세 매물 중 점수 낮은 것과 바꿈 */
     var need = st.minWolse - list.filter(function (i) { return i.deal === '월세'; }).length;
     if (need > 0) {
@@ -238,7 +252,7 @@
     if (m.hidden) box.appendChild(el('p', { cls: 'zb-msg', text: '홈페이지에서 내린 매물입니다. 손님에게는 보이지 않습니다.' }));
     document.title = it.apt + ' ' + it.deal + ' ' + priceText(it) + ' | 매교역청담부동산';
     var crumb = document.getElementById('zb-crumb');
-    if (crumb) { crumb.textContent = ''; crumb.appendChild(el('a', { href: 'apt.html#' + it.key, text: it.apt })); crumb.appendChild(document.createTextNode(' › 매물번호 ' + it.id)); }
+    if (crumb) { crumb.textContent = ''; crumb.appendChild(el('a', { href: 'apt.html#' + it.key, text: it.apt }));  }
 
     var photos = (m.photos || []).slice();
     var main = el('div', { cls: 'zb-photo-main' });
@@ -262,7 +276,7 @@
       row('면적', it.exclusive ? (it.supply ? '공급 ' + it.supply + '㎡ / ' : '') + '전용 ' + it.exclusive + '㎡' : ''),
       row('동 / 층', it.dong + ' ' + it.floor), row('방향', '거실 기준 ' + it.dir), row('방 / 욕실', it.rooms + '개 / ' + it.baths + '개'),
       row('관리비', it.mgmt ? '월 평균 약 ' + (it.mgmt / 10000) + '만원' : ''), row('입주 가능일', it.movein === '즉시' ? '즉시 입주 가능' : it.movein),
-      row('매물 확인일', it.date), row('매물번호', it.id)
+      row('매물 확인일', it.date)
     ])]);
     var side = el('aside', { cls: 'zb-side' }, [
       el('div', { cls: 'badges', style: 'position:static' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal }), m.featured ? el('span', { cls: 'badge pick', text: '추천' }) : null]),
