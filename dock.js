@@ -8,6 +8,7 @@
     '#mc-dock i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-style:normal}' +
     '#mc-dock svg{width:19px;height:19px;display:block}' +
     '#mc-dock .call i{background:linear-gradient(135deg,#f0362b,#b5151b);color:#fff}' +
+    '#mc-dock .sms i{background:#fff;color:#b5151b;border:1.5px solid #b5151b}' +
     '#mc-dock .kakao i{background:#fee500;color:#3c1e1e}' +
     '#mc-dock .talk i{background:#03c75a;color:#fff}' +
     '#mc-dock .blog i{background:#fff;color:#03c75a;border:1.5px solid #03c75a}' +
@@ -20,6 +21,7 @@
 
   var I = {
     call: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16c.6 0 1 .4 1 1v11c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm1.6 2 6.4 4.6L18.4 7H5.6zM5 9.1V16h14V9.1l-7 5-7-5z"/></svg>',
     kakao: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 5.9l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9-3.2 9-7.1S17.1 4 12 4z"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16c.6 0 1 .4 1 1v10c0 .6-.4 1-1 1h-8l-4.5 3.4c-.3.2-.7 0-.7-.4V17H4c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm4 4v5h1.6v-2.7L11.5 14H13V9h-1.6v2.7L9.5 9H8z"/></svg>',
     blog: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h9l5 5v13c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1zm8 1.5V9h4.5L13 4.5zM7 12v1.6h10V12H7zm0 3.4V17h7v-1.6H7z"/></svg>',
@@ -27,6 +29,7 @@
   };
   var items = [
     ['call', 'tel:01080096252', '전화', false],
+    ['sms', 'sms:01080096252', '문자', false],
     ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
@@ -48,4 +51,6 @@
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
   var callA = nav.querySelector('a.call');
   if (framed && callA) { callA.href = 'https://maegyochungdam.com/call.html'; callA.target = '_blank'; callA.rel = 'noopener'; }
+  var smsA = nav.querySelector('a.sms');
+  if (framed && smsA) { smsA.href = 'https://maegyochungdam.com/call.html?sms'; smsA.target = '_blank'; smsA.rel = 'noopener'; }
 })();
