@@ -145,3 +145,6 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-step-link em{font-style:normal;font-weight:700;font-size:13px;color:#191919;background:#fee500;border-radius:999px;padding:4px 10px;justify-self:start}
 .zb-step-link a:hover b{text-decoration:underline}
 .zb-steps li.zb-step-link{gap:0}.zb-steps li.zb-step-link::before{margin:14px 0 0 14px}.zb-step-link a{padding-top:8px}
+
+/* 사무소 간판 사진(정사각형에 가까움): 잘리지 않게 원래 비율로 */
+.hero .office-photo img{aspect-ratio:1069/1100;object-fit:cover}
