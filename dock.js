@@ -16,7 +16,9 @@
     '#mc-dock .home i{background:#fff5f4;color:#b5151b;border:1.5px solid #f3b9b4}' +
     '#mc-dock .call{color:#b5151b}' +
     '.contact-bar{display:none!important}' +
-    '@media (max-width:900px){body{padding-bottom:0!important}}' +
+    '@media (max-width:900px){#mc-dock{left:0;right:0;bottom:0;flex-direction:row;justify-content:space-around;gap:0;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:16px 16px 0 0;border-width:1px 0 0}' +
+    '#mc-dock a{width:auto;flex:1 1 0;padding:4px 0}#mc-dock i{width:32px;height:32px}' +
+    'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}}' +
     '@media print{#mc-dock{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
