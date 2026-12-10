@@ -14,7 +14,7 @@
   }
   function ytCard(v) {
     var img = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg';
-    return '<li><a class="ch-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer"><span class="ch-thumb yt pic" style="background-image:url(' + img + ');background-size:cover;background-position:center" aria-hidden="true"><span class="ch-play" aria-hidden="true"></span></span><span class="ch-title">' + esc(v.title) + '</span><span class="ch-date num">' + esc((v.date || '').replace(/-/g, '.')) + '</span></a></li>';
+    return '<li><a class="ch-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer"><span class="ch-thumb yt pic" style="background-image:url(' + img + ');background-size:cover;background-position:center" aria-hidden="true"><span class="ch-play" aria-hidden="true"></span></span><span class="ch-title">' + esc(v.title.replace(/\s*#shorts\b/gi, '')) + '</span><span class="ch-date num">' + esc((v.date || '').replace(/-/g, '.')) + '</span></a></li>';
   }
   function apply(d) {
     var lists = document.querySelectorAll('#channels .ch-list');
