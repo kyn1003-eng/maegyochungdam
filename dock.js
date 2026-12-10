@@ -58,3 +58,42 @@
   var smsA = nav.querySelector('a.sms');
   if (framed && smsA) { smsA.href = 'https://maegyochungdam.com/call.html?sms'; smsA.target = '_blank'; smsA.rel = 'noopener'; }
 })();
+
+/* PC 왼쪽 메뉴 버튼 (넓은 화면에서만) */
+(function () {
+  if (document.getElementById('mc-side')) return;
+  var css = '' +
+    '#mc-side{display:none}' +
+    '@media (min-width:1280px){#mc-side{position:fixed;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:2px;width:104px;padding:8px 6px;background:#fff;border:1px solid #f0dcda;border-radius:18px;box-shadow:0 8px 24px rgba(90,8,10,.18)}}' +
+    '#mc-side b{display:block;padding:4px 0 8px;margin-bottom:4px;border-bottom:1px solid #f0dcda;text-align:center;color:#b5151b;font:800 12px/1.2 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em}' +
+    '#mc-side a{display:block;padding:9px 6px;border-radius:10px;text-align:center;text-decoration:none;color:#3a3a3d;font:700 13px/1.25 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;word-break:keep-all}' +
+    '#mc-side a:hover{background:#fff5f4;color:#b5151b}' +
+    '#mc-side a.on{background:linear-gradient(135deg,#f0362b,#b5151b);color:#fff}' +
+    '#mc-side a.sell{margin-top:4px;border:1.5px solid #b5151b;color:#b5151b}' +
+    '#mc-side a.sell.on{color:#fff}' +
+    '@media print{#mc-side{display:none!important}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var items = [];
+  var src = document.querySelectorAll('#site-nav > a');
+  if (src.length) {
+    src.forEach(function (a) { items.push([a.getAttribute('href'), a.textContent.trim()]); });
+  } else {
+    items = [['home.html', '홈'], ['sale.html', '매매'], ['jeonse.html', '전세'], ['wolse.html', '월세'], ['complex.html', '아파트 단지정보'], ['market.html', '매교역 시세정보'], ['about.html', '청담부동산 소개'], ['sell.html', '매물 내놓기']];
+  }
+  var here = (location.pathname.split('/').pop() || 'index.html');
+  if (here === 'index.html') here = 'home.html';
+
+  var nav = document.createElement('nav');
+  nav.id = 'mc-side'; nav.setAttribute('aria-label', '메뉴');
+  nav.innerHTML = '<b>메뉴</b>';
+  items.forEach(function (x) {
+    var a = document.createElement('a');
+    a.href = x[0]; a.textContent = x[1];
+    if (x[0] === 'sell.html') a.className = 'sell';
+    if (x[0].split('#')[0] === here) a.className += ' on';
+    nav.appendChild(a);
+  });
+  var add = function () { document.body.appendChild(nav); };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
