@@ -180,7 +180,10 @@
     var g = document.getElementById('zb-featured');
     if (g) {
       g.textContent = '';
-      featuredList().forEach(function (i) { g.appendChild(card(i)); });
+      var fl = featuredList(), seen = {}, ex = settings().excludeKeys;
+      fl.forEach(function (i) { seen[i.id] = 1; g.appendChild(card(i)); });
+      g._picked = fl.length;
+      sortItems(live()).forEach(function (i) { if (!seen[i.id] && ex.indexOf(i.key) < 0) g.appendChild(card(i)); });
       fitFeatured(g);
       if (!g._fitBound) { g._fitBound = true; window.addEventListener('resize', function () { fitFeatured(g); }); window.addEventListener('load', function () { fitFeatured(g); }); }
     }
@@ -225,7 +228,7 @@
       g._row = row;
       g.style.maxHeight = Math.round(row * rows - gap) + 'px';
     }
-    if (g._note) g._note.textContent = '추천 매물 ' + cards.length + '개 · 오른쪽 ▲▼ 버튼이나 막대로 넘겨 보세요';
+    if (g._note) g._note.textContent = '추천 ' + (g._picked || cards.length) + '개를 먼저, 이어서 매물 전체 ' + cards.length + '개 · 오른쪽 ▲▼ 버튼이나 막대로 넘겨 보세요';
     syncRail(g);
   }
   function syncRail(g) {
