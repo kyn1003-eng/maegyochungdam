@@ -216,6 +216,7 @@
     g.style.maxHeight = '';
     var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
     var rows = 2, cut = cards[cols * rows];
+    if (cut) { var rh0 = cards[cols].getBoundingClientRect().top - cards[0].getBoundingClientRect().top; if (rh0 > 0 && rh0 * 2 > window.innerHeight * 0.62) { rows = 1; cut = cards[cols]; } }
     box.classList.toggle('zb-nobar', !cut);
     if (cut) {
       var t0 = cards[0].getBoundingClientRect().top;
