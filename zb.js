@@ -38,11 +38,19 @@
   function meta(id) { return state.meta[id] || {}; }
   function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
   /* 단지 실제 사진 (매물 사진이 없을 때 카드에 씀) */
-  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg' };
+  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg', '매교역 푸르지오 SK VIEW': [1,2,3,4,5,6,7,8,9].map(function (n) { return 'img/skview-' + n + '.jpg'; }) };
   function cover(it) {
     var m = meta(it.id);
     if (m.photos && m.photos.length) return { src: m.photos[0].url, real: true };
-    if (CXPHOTO[it.apt]) return { src: CXPHOTO[it.apt], real: false };
+    var cp = CXPHOTO[it.apt];
+    if (cp) {
+      /* 사진이 여러 장이면 매물번호 순서대로 돌려 써서 고르게 나오게 */
+      if (typeof cp !== 'string') {
+        var same = state.data.items.filter(function (x) { return x.apt === it.apt; }).map(function (x) { return String(x.id); }).sort();
+        cp = cp[Math.max(0, same.indexOf(String(it.id))) % cp.length];
+      }
+      return { src: cp, real: false };
+    }
     return { src: 'img/apt-' + it.key + '.svg', real: false };
   }
   function dealCls(d) { return d === '매매' ? '매매' : d === '전세' ? '전세' : '월세'; }
