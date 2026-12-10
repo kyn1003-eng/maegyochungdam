@@ -300,6 +300,19 @@
     });
   }
 
+  function visitText(it, ask) {
+    return '[매교역청담 홈페이지] ' + it.apt + (it.pyeong ? ' ' + it.pyeong + '평' : '') + ' ' + it.deal + ' ' + priceText(it) + ' (' + it.dong + ' ' + it.floor + ')\n' +
+      (ask ? '이 매물 문의드립니다.' : '이 집을 보러 가고 싶습니다. 가능한 날짜: ');
+  }
+  function visitCopy(it, ask) {
+    var t = visitText(it, ask);
+    try { if (navigator.clipboard) navigator.clipboard.writeText(t); else throw 0; } catch (e) {
+      var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove();
+    }
+    var n = document.createElement('div'); n.className = 'tl-toast'; n.textContent = '매물 정보를 복사했습니다. 대화창에 붙여 넣어 보내 주세요.';
+    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 3200);
+  }
+
   /* ---------- 매물 상세 ---------- */
   function row(k, v) { return el('tr', null, [el('th', { scope: 'row', text: k }), el('td', { text: v || '-' })]); }
   function renderItem() {
@@ -350,9 +363,11 @@
       el('div', { cls: 'price-big t-' + dealCls(it.deal), text: priceText(it) }),
       el('div', { cls: 'small muted', text: '단위: 만원 · 희망가(호가)' }),
       el('div', { cls: 'small num', text: (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor }),
+      el('a', { cls: 'zb-visit', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it); } }, [el('b', { text: '이 집 보러 가기' }), el('span', { text: '카카오톡으로 방문 예약 · 매물 정보가 자동 복사됩니다' })]),
       el('div', { cls: 'zb-ask' }, [
-        el('a', { cls: 'btn', href: KAKAO_URL, target: '_blank', rel: 'noopener', style: 'background:#fee500;border-color:#fee500;color:#191919', text: '카카오톡 문의' }),
-        el('a', { cls: 'btn', href: TALK_URL, target: '_blank', rel: 'noopener', style: 'background:#03c75a;border-color:#03c75a;color:#fff', text: '네이버 톡톡 문의' })]),
+        el('a', { cls: 'btn', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#fee500;border-color:#fee500;color:#191919', text: '카카오톡 문의' }),
+        el('a', { cls: 'btn', href: TALK_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#03c75a;border-color:#03c75a;color:#fff', text: '네이버 톡톡 문의' })]),
+      el('a', { cls: 'zb-want-link', href: 'want.html', text: '비슷한 집이 새로 나오면 알림 받기 →' }),
       el('div', { cls: 'small num', text: '대표 휴대폰 010-8009-6252' }),
       el('p', { cls: 'small muted', text: '정확한 동·호수는 상담 시 안내해 드립니다.' })
     ]);

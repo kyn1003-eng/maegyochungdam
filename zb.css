@@ -200,3 +200,19 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 #tour .zb-steps li{background:#fff;border:1px solid #f6d3c6}
 #tour .zb-steps li.zb-step-link{background:#fff8cc;border-color:#fee500}
 @media (max-width:640px){#tour .zb-tour{padding:20px 16px}}
+/* 매물 상세: 이 집 보러 가기 (v7) */
+.zb-visit{display:grid;gap:3px;padding:16px 18px;border-radius:14px;background:#E8451C;color:#fff!important;text-decoration:none;box-shadow:0 8px 20px rgba(232,69,28,.28)}
+.zb-visit b{font-size:19px;font-weight:900}.zb-visit span{font-size:13px;opacity:.92}
+.zb-visit:hover{filter:brightness(1.05)}
+.zb-want-link{font-size:14.5px;font-weight:700;color:#b8320f;text-decoration:none}
+.zb-want-link:hover{text-decoration:underline}
+.tl-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:#1d1d1f;color:#fff;padding:12px 18px;border-radius:12px;font-size:14.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+/* 홈: 청담 도구 */
+.zb-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.zb-tools{grid-template-columns:1fr}}
+.zb-tool{display:grid;gap:6px;padding:20px;border-radius:16px;border:2px solid #f6d3c6;background:#fff;text-decoration:none;color:var(--ink)}
+.zb-tool:hover{border-color:#E8451C}
+.zb-tool small{font-size:12.5px;font-weight:800;color:#E8451C;letter-spacing:.02em}
+.zb-tool b{font-size:19px;font-weight:900;letter-spacing:-.01em}
+.zb-tool span{font-size:14px;color:var(--ink-2);line-height:1.55;word-break:keep-all}
+.zb-tool em{font-style:normal;font-weight:800;font-size:14px;color:#b8320f}
