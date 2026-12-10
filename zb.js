@@ -37,9 +37,12 @@
   }
   function meta(id) { return state.meta[id] || {}; }
   function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
+  /* 단지 실제 사진 (매물 사진이 없을 때 카드에 씀) */
+  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg' };
   function cover(it) {
     var m = meta(it.id);
     if (m.photos && m.photos.length) return { src: m.photos[0].url, real: true };
+    if (CXPHOTO[it.apt]) return { src: CXPHOTO[it.apt], real: false };
     return { src: 'img/apt-' + it.key + '.svg', real: false };
   }
   function dealCls(d) { return d === '매매' ? '매매' : d === '전세' ? '전세' : '월세'; }
