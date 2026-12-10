@@ -32,3 +32,7 @@
 - [은하아파트 매물](https://maegyochungdam.com/near-eunha.html)
 - [궁전아파트 매물](https://maegyochungdam.com/near-gungjeon.html)
 - [수원성중흥S클래스 매물](https://maegyochungdam.com/near-jungheung-sclass.html)
+
+## 청담 부동산 리포트
+- [청담 부동산 리포트 목록](https://maegyochungdam.com/report/)
+- [매교역으로 갈아탄다면 기존 집은 언제까지 팔아야 할까? 단지별 일시적 2주택 처분기한(2026년 10월~)](https://maegyochungdam.com/report/maegyo-switch-home-tax-2026.html): 1주택자가 매교역 아파트로 갈아탈 때 일시적 2주택 양도세 비과세 요건, 2026년 10월 1일부터 줄어든 처분기한(3년→2년), 취득세 기준, 팔달구 토지거래허가 실거주 의무를 단지별로 정리했습니다.
