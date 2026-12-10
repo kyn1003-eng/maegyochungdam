@@ -340,13 +340,21 @@
     if (photos.length) {
       show(photos[0].url, it.apt + ' 매물 사진 1');
       photos.forEach(function (p, idx) {
-        thumbs.appendChild(el('button', { type: 'button', cls: 'zb-knob', 'aria-label': '사진 ' + (idx + 1) + ' 보기', onclick: function () { show(p.url, it.apt + ' 매물 사진 ' + (idx + 1)); } }, [el('img', { src: p.url, alt: '' })]));
+        thumbs.appendChild(el('button', { type: 'button', cls: 'zb-pth', 'aria-label': '사진 ' + (idx + 1) + ' 보기', onclick: function () { show(p.url, it.apt + ' 매물 사진 ' + (idx + 1)); } }, [el('img', { src: p.url, alt: '' })]));
       });
     } else {
-      show('img/apt-' + it.key + '.svg', it.apt + ' 단지 일러스트');
+      var cp = CXPHOTO[it.apt], cv = cover(it);
+      var set = cp ? (typeof cp === 'string' ? [cp] : [cv.src].concat(cp.filter(function (s) { return s !== cv.src; }))) : [];
+      if (set.length) {
+        show(set[0], it.apt + ' 단지 사진 1');
+        set.forEach(function (src, idx) {
+          thumbs.appendChild(el('button', { type: 'button', cls: 'zb-pth', 'aria-label': '단지 사진 ' + (idx + 1) + ' 보기', onclick: function () { show(src, it.apt + ' 단지 사진 ' + (idx + 1)); } }, [el('img', { src: src, alt: '' })]));
+        });
+      } else show('img/apt-' + it.key + '.svg', it.apt + ' 단지 일러스트');
     }
-    var gallery = el('div', { cls: 'zb-gallery' }, [main, photos.length > 1 ? thumbs : null,
-      el('p', { cls: 'small muted', text: photos.length ? '매물 사진 ' + photos.length + '장' : '실제 사진이 아닌 단지 일러스트입니다. 내부 사진은 상담 시 보여 드립니다.' })]);
+    var cxn = photos.length ? 0 : (thumbs.children.length || 0);
+    var gallery = el('div', { cls: 'zb-gallery' }, [main, (photos.length > 1 || cxn > 1) ? thumbs : null,
+      el('p', { cls: 'small muted', text: photos.length ? '매물 사진 ' + photos.length + '장' : cxn ? '단지 사진입니다. 집 내부 사진은 상담 시 보여 드립니다.' : '실제 사진이 아닌 단지 일러스트입니다. 내부 사진은 상담 시 보여 드립니다.' })]);
 
     var desc = (m.desc && m.desc.trim()) ? m.desc : [it.summary, ''].concat(it.features.map(function (f) { return '· ' + f; })).join('\n');
     var info = el('table', { cls: 'zb-info' }, [el('tbody', null, [
