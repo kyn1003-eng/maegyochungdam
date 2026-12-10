@@ -192,3 +192,11 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-fbox #zb-featured .badges{left:4px;top:4px}
 .zb-fbox #zb-featured .listing-card{border-radius:10px}
 }
+/* 원스톱 매물 투어 강조 (v6) */
+#tour .zb-tour{border:2px solid var(--cd);border-top-width:6px;background:linear-gradient(180deg,#fff3ee 0%,#fff 55%);box-shadow:0 10px 28px rgba(232,69,28,.14);padding:28px}
+#tour .zb-tour-head .eyebrow{justify-self:start;background:var(--cd);color:#fff!important;font-weight:800;font-size:14px;letter-spacing:.02em;padding:6px 14px;border-radius:999px}
+#tour .zb-tour-head h2{font-size:clamp(24px,5.6vw,34px);line-height:1.25;letter-spacing:-.02em}
+#tour .zb-tour-head p{font-size:16.5px;color:var(--ink)}
+#tour .zb-steps li{background:#fff;border:1px solid #f6d3c6}
+#tour .zb-steps li.zb-step-link{background:#fff8cc;border-color:#fee500}
+@media (max-width:640px){#tour .zb-tour{padding:20px 16px}}
