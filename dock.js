@@ -58,3 +58,47 @@
   var smsA = nav.querySelector('a.sms');
   if (framed && smsA) { smsA.href = 'https://maegyochungdam.com/call.html?sms'; smsA.target = '_blank'; smsA.rel = 'noopener'; }
 })();
+
+/* 방문 분석 + 문의 버튼 클릭 측정
+   GA_ID에 구글 애널리틱스 측정 ID(G-로 시작)를 넣으면 켜집니다. 비어 있으면 아무것도 하지 않습니다. */
+(function () {
+  var GA_ID = '';
+  if (!GA_ID || window.__mcGA) return;
+  window.__mcGA = true;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+
+  function kind(href) {
+    if (/^tel:/i.test(href)) return '전화';
+    if (/^sms:/i.test(href)) return '문자';
+    if (/open\.kakao\.com/i.test(href)) return '카톡';
+    if (/talk\.naver\.com/i.test(href)) return '톡톡';
+    if (/blog\.naver\.com/i.test(href)) return '블로그';
+    if (/youtube\.com|youtu\.be/i.test(href)) return '유튜브';
+    if (/map\.kakao\.com|naver\.me|map\.naver\.com/i.test(href)) return '지도';
+    return '';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var k = kind(a.getAttribute('href'));
+    if (!k) return;
+    var main = (k === '전화' || k === '문자' || k === '카톡' || k === '톡톡');
+    gtag('event', main ? 'contact_click' : 'outbound_click', {
+      contact_type: k,
+      page_path: location.pathname,
+      transport_type: 'beacon'
+    });
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'zb-sell-form') {
+      gtag('event', 'sell_request', { page_path: location.pathname, transport_type: 'beacon' });
+    }
+  }, true);
+})();
