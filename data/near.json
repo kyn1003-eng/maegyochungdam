@@ -70,5 +70,9 @@
  "궁전": {
   "slug": "near-gungjeon",
   "name": "궁전아파트"
+ },
+ "수원성중흥S클래스": {
+  "slug": "near-jungheung-sclass",
+  "name": "수원성중흥S클래스"
  }
 }
