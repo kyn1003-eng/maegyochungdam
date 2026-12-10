@@ -5,7 +5,7 @@
 - 주소: 경기도 수원시 팔달구 세지로174번길 4, 1층 (매교역푸르지오SK뷰 2번 게이트 횡단보도 앞)
 - 전화: 031-222-6252 / 010-8009-6252, 영업시간: 월~토 09:00~21:00
 - 상담: 카카오톡 https://open.kakao.com/o/se0zQ6hi , 네이버 톡톡 https://talk.naver.com/ct/wy4inii
-- 중개 단지: 매교역 푸르지오 SK VIEW(SK뷰), 힐스테이트 푸르지오 수원, 수원 센트럴 아이파크 자이, 매교역 팰루시드, 우만 한일베라체에코플러스, 인계 동문굿모닝힐, 인계 푸르지오, 동수원 효성해링턴플레이스, 광교루브루, 현대힐스테이트
+- 중개 단지: 매교역 푸르지오 SK VIEW(SK뷰), 힐스테이트 푸르지오 수원, 수원 센트럴 아이파크 자이, 매교역 팰루시드, 우만 한일베라체에코플러스, 인계 동문굿모닝힐, 인계 푸르지오, 동수원 효성해링턴플레이스, 광교루브루, 현대힐스테이트, 한국2차아파트, 한라녹턴, 수양아파트, 인계극동스타클래스, 매탄에듀파크시티1, 권선자이e편한세상, 벽산그랜드코아, 미영아파트, 만강아파트, 동도센트리움, 은하아파트, 궁전아파트
 
 ## 주요 페이지
 - [첫 화면·추천 매물](https://maegyochungdam.com/)
@@ -19,3 +19,15 @@
 - [동수원 효성해링턴플레이스 매물](https://maegyochungdam.com/near-hyosung-harrington.html)
 - [광교루브루 매물](https://maegyochungdam.com/near-gwanggyo-louvre.html)
 - [현대힐스테이트 매물](https://maegyochungdam.com/near-hyundai-hillstate.html)
+- [한국2차아파트 매물](https://maegyochungdam.com/near-hanguk2.html)
+- [한라녹턴 매물](https://maegyochungdam.com/near-halla-nocturne.html)
+- [수양아파트 매물](https://maegyochungdam.com/near-suyang.html)
+- [인계극동스타클래스 매물](https://maegyochungdam.com/near-ingye-geukdong.html)
+- [매탄에듀파크시티1 매물](https://maegyochungdam.com/near-maetan-edupark.html)
+- [권선자이e편한세상 매물](https://maegyochungdam.com/near-gwonseon-xi-eplus.html)
+- [벽산그랜드코아 매물](https://maegyochungdam.com/near-byeoksan-grandcore.html)
+- [미영아파트 매물](https://maegyochungdam.com/near-miyoung.html)
+- [만강아파트 매물](https://maegyochungdam.com/near-mangang.html)
+- [동도센트리움 매물](https://maegyochungdam.com/near-dongdo-centrium.html)
+- [은하아파트 매물](https://maegyochungdam.com/near-eunha.html)
+- [궁전아파트 매물](https://maegyochungdam.com/near-gungjeon.html)
