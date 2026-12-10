@@ -164,3 +164,16 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 /* 추천 카드 스크롤 칸 */
 #zb-featured.zb-scrollbox{overflow-y:auto;overscroll-behavior:contain;position:relative;padding:2px 4px 2px 2px;border-radius:14px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .zb-scroll-note{margin:10px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+
+/* 추천 카드 창 (v4) */
+.zb-fbox{display:flex;gap:8px;align-items:stretch;border:2px solid var(--line);border-radius:16px;padding:8px;background:#fff}
+.zb-fbox #zb-featured{grid-auto-rows:max-content;align-content:start;flex:1 1 auto;min-width:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:none;mask-image:none;padding:0;border-radius:10px}
+.zb-fbox #zb-featured::-webkit-scrollbar{display:none}
+.zb-fbox #zb-featured>*{scroll-snap-align:start}
+.zb-rail{flex:none;width:34px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.zb-rail button{flex:none;width:34px;height:34px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.zb-rail button:disabled{background:#efd9d6;cursor:default}
+.zb-track{flex:1 1 auto;width:12px;border-radius:7px;background:#f6e6e4;position:relative;cursor:pointer}
+.zb-knob{position:absolute;left:0;right:0;top:0;border-radius:7px;background:var(--brand);touch-action:none;cursor:grab}
+.zb-fbox.zb-nobar .zb-rail{display:none}
+@media (max-width:640px){.zb-fbox{padding:6px;gap:6px}.zb-rail{width:30px}.zb-rail button{width:30px;height:30px}}

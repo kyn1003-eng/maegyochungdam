@@ -190,18 +190,52 @@
     if (hint) hint.hidden = !state.canEdit;
   }
 
-  /* 추천 카드: 2줄만 보이고 칸 안에서 위아래로 넘겨 보기 */
+  /* 추천 카드: 정확히 2줄 높이 창 + 오른쪽 굵은 막대와 ▲▼ 버튼으로 넘겨 보기 */
   function fitFeatured(g) {
     var cards = g.children; if (!cards.length) return;
-    g.classList.add('zb-scrollbox'); g.style.maxHeight = '';
+    var box = g.parentNode.classList.contains('zb-fbox') ? g.parentNode : null;
+    if (!box) {
+      box = document.createElement('div'); box.className = 'zb-fbox';
+      g.parentNode.insertBefore(box, g); box.appendChild(g);
+      var rail = document.createElement('div'); rail.className = 'zb-rail';
+      rail.innerHTML = '<button type="button" class="up" aria-label="위로">▲</button><div class="zb-track"><span class="zb-knob"></span></div><button type="button" class="down" aria-label="아래로">▼</button>';
+      box.appendChild(rail);
+      var step = function () { return g._row || g.clientHeight / 2; };
+      rail.querySelector('.up').onclick = function () { g.scrollBy({ top: -step(), behavior: 'smooth' }); };
+      rail.querySelector('.down').onclick = function () { g.scrollBy({ top: step(), behavior: 'smooth' }); };
+      var track = rail.querySelector('.zb-track'), thumb = rail.querySelector('.zb-knob');
+      g.addEventListener('scroll', function () { syncRail(g); }, { passive: true });
+      track.addEventListener('click', function (ev) { if (ev.target === thumb) return; var r = track.getBoundingClientRect(); g.scrollBy({ top: (ev.clientY < thumb.getBoundingClientRect().top ? -1 : 1) * step(), behavior: 'smooth' }); });
+      var drag = null;
+      thumb.addEventListener('pointerdown', function (ev) { drag = { y: ev.clientY, s: g.scrollTop }; thumb.setPointerCapture(ev.pointerId); g.style.scrollSnapType = 'none'; ev.preventDefault(); });
+      thumb.addEventListener('pointermove', function (ev) { if (!drag) return; var tr = track.clientHeight - thumb.offsetHeight; if (tr <= 0) return; g.scrollTop = drag.s + (ev.clientY - drag.y) * (g.scrollHeight - g.clientHeight) / tr; });
+      var end = function () { if (!drag) return; drag = null; g.style.scrollSnapType = ''; };
+      thumb.addEventListener('pointerup', end); thumb.addEventListener('pointercancel', end);
+      var note = document.createElement('p'); note.className = 'zb-scroll-note'; box.parentNode.insertBefore(note, box.nextSibling); g._note = note;
+    }
+    g.style.maxHeight = '';
     var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
-    var rows = 2;
-    var cut = cards[cols * rows];
-    if (!cut) { g.classList.remove('zb-scrollbox'); return; }
-    var top = cut.getBoundingClientRect().top - g.getBoundingClientRect().top + g.scrollTop;
-    if (top > 50) g.style.maxHeight = (top - 4) + 'px';
-    var note = document.getElementById('zb-scroll-note');
-    if (!note) { note = document.createElement('p'); note.id = 'zb-scroll-note'; note.className = 'zb-scroll-note'; note.textContent = '추천 매물 ' + cards.length + '개 · 칸 안에서 위아래로 넘겨 보세요'; g.parentNode.insertBefore(note, g.nextSibling); }
+    var rows = 2, cut = cards[cols * rows];
+    box.classList.toggle('zb-nobar', !cut);
+    if (cut) {
+      var t0 = cards[0].getBoundingClientRect().top;
+      var row = cards[cols].getBoundingClientRect().top - t0;
+      var gap = parseFloat(getComputedStyle(g).rowGap) || 0;
+      g._row = row;
+      g.style.maxHeight = Math.round(row * rows - gap) + 'px';
+    }
+    if (g._note) g._note.textContent = '추천 매물 ' + cards.length + '개 · 오른쪽 ▲▼ 버튼이나 막대로 넘겨 보세요';
+    syncRail(g);
+  }
+  function syncRail(g) {
+    var box = g.parentNode; if (!box || !box.classList.contains('zb-fbox')) return;
+    var track = box.querySelector('.zb-track'), thumb = box.querySelector('.zb-knob');
+    var max = g.scrollHeight - g.clientHeight, th = track.clientHeight;
+    var h = Math.max(28, th * g.clientHeight / Math.max(g.scrollHeight, 1));
+    thumb.style.height = h + 'px';
+    thumb.style.top = (max > 0 ? (th - h) * g.scrollTop / max : 0) + 'px';
+    box.querySelector('.up').disabled = g.scrollTop <= 2;
+    box.querySelector('.down').disabled = g.scrollTop >= max - 2;
   }
 
   /* ---------- 아파트별 목록 ---------- */
@@ -277,7 +311,7 @@
     if (photos.length) {
       show(photos[0].url, it.apt + ' 매물 사진 1');
       photos.forEach(function (p, idx) {
-        thumbs.appendChild(el('button', { type: 'button', cls: 'zb-thumb', 'aria-label': '사진 ' + (idx + 1) + ' 보기', onclick: function () { show(p.url, it.apt + ' 매물 사진 ' + (idx + 1)); } }, [el('img', { src: p.url, alt: '' })]));
+        thumbs.appendChild(el('button', { type: 'button', cls: 'zb-knob', 'aria-label': '사진 ' + (idx + 1) + ' 보기', onclick: function () { show(p.url, it.apt + ' 매물 사진 ' + (idx + 1)); } }, [el('img', { src: p.url, alt: '' })]));
       });
     } else {
       show('img/apt-' + it.key + '.svg', it.apt + ' 단지 일러스트');
