@@ -38,7 +38,7 @@
   function meta(id) { return state.meta[id] || {}; }
   function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
   /* 단지 실제 사진 (매물 사진이 없을 때 카드에 씀) */
-  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg', '매교역 푸르지오 SK VIEW': [1,2,3,4,5,6,7,8,9].map(function (n) { return 'img/skview-' + n + '.jpg'; }) };
+  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg', '매교역 푸르지오 SK VIEW': [1,2,3,4,5,6,7,8,9].map(function (n) { return 'img/skview-' + n + '.jpg'; }), '힐스테이트 푸르지오 수원': [1,2,3,4,5].map(function (n) { return 'img/hillstate-' + n + '.jpg'; }) };
   function cover(it) {
     var m = meta(it.id);
     if (m.photos && m.photos.length) return { src: m.photos[0].url, real: true };
