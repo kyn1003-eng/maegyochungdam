@@ -32,7 +32,8 @@ def match(e):
             # 총층이 같으면 같은 매물 후보로 본다
             if (e['floor'].split('/')[-1]==(i.get('floor') or '').split('/')[-1]): out.append(i)
     return out
-BANNER='<div class="rp-ended">광고가 끝난 매물입니다. 비슷한 매물은 010-8009-6252로 문의해 주세요.</div>'
+BANNER='<div class="rp-ended">광고가 끝난 매물입니다. 비슷한 매물은 010-8009-6252로 문의해 주세요.</div><style>.rp-video{display:none!important}</style>'
+OLD_BANNER='<div class="rp-ended">광고가 끝난 매물입니다. 비슷한 매물은 010-8009-6252로 문의해 주세요.</div>'
 report=[]
 for e in reg:
     m=match(e); was=e['active']; now=bool(m)
@@ -46,7 +47,7 @@ for e in reg:
         s=s.replace('<meta name="robots" content="index, follow"/>','<meta name="robots" content="noindex, follow"/>')
         if BANNER not in s: s=s.replace('<!--LISTING-STATUS-->','<!--LISTING-STATUS-->'+BANNER)
     if s!=s0: wr(p,s)
-    if was!=now: report.append(('노출 되살림: ' if now else '노출 내림(직방에서 빠짐): ')+e['title'])
+    if was!=now: report.append(('노출 되살림: ' if now else '노출 내림(직방에서 빠짐, 글의 영상도 숨김 — 유튜브 숏츠 비공개·블로그 처리 필요): ')+e['title'])
 act=[e for e in reg if e['active']]; act.sort(key=lambda e:e['date'],reverse=True)
 def ko(d): y,m,dd=d.split('-'); return f'{int(y)}년 {int(m)}월 {int(dd)}일'
 # 리포트 목록

@@ -187,13 +187,41 @@
     document.querySelectorAll('[data-zb-total]').forEach(function (n) { n.textContent = itemsOf(n.getAttribute('data-zb-total')).length + '건'; });
     document.querySelectorAll('[data-zb-deal]').forEach(function (n) { var d = n.getAttribute('data-zb-deal'); n.textContent = live().filter(function (i) { return i.deal === d; }).length + '건'; });
   }
+  /* 광고 매물(data/listing-pages.json의 active 글)과 직방 매물 짝짓기 — sync/listingpages.py와 같은 기준 */
+  function adItems() {
+    var out = [];
+    function fnum(f) { var m = /^(\d+)층/.exec(f || ''); return m ? m[1] : null; }
+    (state.ads || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (e) {
+      var it = live().filter(function (i) {
+        if (i.key !== e.key || i.dong !== e.dong || i.deal !== e.deal || String(i.type) !== String(e.type) || i.dir !== e.dir) return false;
+        var a = fnum(e.floor), b = fnum(i.floor);
+        return (a && b) ? a === b : (String(e.floor).split('/').pop() === String(i.floor || '').split('/').pop());
+      })[0];
+      if (it) out.push({ it: it, e: e });
+    });
+    return out;
+  }
+  function adCard(it, e) {
+    var c = card(it);
+    c.setAttribute('href', e.file);
+    c.classList.add('zb-ad');
+    var b = c.querySelector('.badges');
+    if (b) b.appendChild(el('span', { cls: 'badge zb-ad-badge', text: '▶ 영상' }));
+    var t = c.querySelector('.card-title');
+    if (t) t.textContent = '청담 추천 · ' + (e.features || it.summary || '');
+    return c;
+  }
   function renderHome() {
     var g = document.getElementById('zb-featured');
     if (g) {
       g.textContent = '';
-      var fl = featuredList(), seen = {}, ex = settings().excludeKeys;
+      var seen = {}, ex = settings().excludeKeys;
+      /* 청담이 광고(영상·리포트 글)를 만든 매물을 맨 앞에. 직방 광고가 끝나 active가 꺼지면 자동으로 빠짐 */
+      var ads = adItems();
+      ads.forEach(function (a) { seen[a.it.id] = 1; g.appendChild(adCard(a.it, a.e)); });
+      var fl = featuredList().filter(function (i) { return !seen[i.id]; });
       fl.forEach(function (i) { seen[i.id] = 1; g.appendChild(card(i)); });
-      g._picked = fl.length;
+      g._picked = ads.length + fl.length;
       sortItems(live()).forEach(function (i) { if (!seen[i.id] && ex.indexOf(i.key) < 0) g.appendChild(card(i)); });
       fitFeatured(g);
       if (!g._fitBound) { g._fitBound = true; window.addEventListener('resize', function () { fitFeatured(g); }); window.addEventListener('load', function () { fitFeatured(g); }); }
@@ -533,6 +561,9 @@
       }
     } catch (e) {}
     try { var mr = await fetch('data/meta.json', { cache: 'no-store' }); if (mr.ok) state.meta = await mr.json(); } catch (e) {}
+    if (document.body.getAttribute('data-zb-page') === 'home') {
+      try { var lr = await fetch('data/listing-pages.json', { cache: 'no-store' }); if (lr.ok) state.ads = (await lr.json()).filter(function (e) { return e.active; }); } catch (e) {}
+    }
     /* 관리자 화면에서 고친 가격·요약 등 덮어쓰기 */
     try { state.data.items.forEach(function (i) { var o = (state.meta[i.id] || {}).o; if (o) Object.keys(o).forEach(function (k) { if (o[k] !== '' && o[k] != null) i[k] = o[k]; }); }); } catch (e) {}
     render();
