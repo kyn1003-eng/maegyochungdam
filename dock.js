@@ -45,7 +45,7 @@
     ['rp', '/report/', '리포트', false],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
     ['yt', 'https://www.youtube.com/channel/UCO542LmXn5EFLCnvHFq-dvA', '유튜브', true],
-    ['home', 'apt.html#all', '매물', false]
+    ['home', '/apt.html#all', '매물', false]
   ];
   var nav = document.createElement('nav');
   nav.id = 'mc-dock'; nav.setAttribute('aria-label', '빠른 연결');
