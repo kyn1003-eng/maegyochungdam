@@ -1,4 +1,16 @@
 {
-  "_settings": {"excludeKeys": ["palucid"], "minWolse": 2},
-  "51139880": {"hidden": true}
+  "_settings": {
+    "excludeKeys": [
+      "palucid"
+    ],
+    "minWolse": 2
+  },
+  "51139880": {
+    "hidden": true
+  },
+  "51217148": {
+    "o": {
+      "price": 66500
+    }
+  }
 }
