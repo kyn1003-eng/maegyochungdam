@@ -21,20 +21,9 @@
     '@media (max-width:900px){#mc-dock{left:0;right:0;bottom:0;flex-direction:row;justify-content:space-around;gap:0;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:16px 16px 0 0;border-width:1px 0 0}' +
     '#mc-dock a{width:auto;flex:1 1 0;padding:4px 0}#mc-dock i{width:32px;height:32px}' +
     'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}}' +
-    '.mc-rp-btn{flex:1 1 100%;display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px;background:#e8451c;color:#fff!important;font:800 14.5px/1 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:10px 12px;border-radius:10px;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(232,69,28,.25)}.mc-rp-btn small{font-weight:600;font-size:12.5px;opacity:.9}' +
     '.site-header .nav a[href$="report/"]{background:#e8451c;color:#fff!important;border-radius:999px;font-weight:800}' +
-    '@media (min-width:901px){.mc-rp-btn{display:none}}' +
         '@media print{#mc-dock{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  /* 휴대폰 상단(머리글 아래 줄)에 눈에 띄는 '부동산 리포트' 단추 */
-  function addRp() {
-    var mt = document.querySelector('.site-header .menu-toggle');
-    if (!mt || document.querySelector('.mc-rp-btn') || /\/report\/(index\.html)?$/.test(location.pathname)) return;
-    var a = document.createElement('a'); a.className = 'mc-rp-btn'; a.href = '/report/';
-    a.innerHTML = '청담 부동산 리포트 <small>시세·세금·추천 매물 →</small>';
-    mt.parentNode.appendChild(a);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addRp); else addRp();
 
   var I = {
     call: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
