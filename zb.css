@@ -273,7 +273,6 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-loc-pin img{display:block;width:150px;max-width:none;height:auto;border-radius:7px}
 .zb-loc-pin i{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);font-style:normal;color:#e8451c;font-size:22px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.2)}
 .zb-loc-gate2{position:absolute;left:-118px;top:-17px;transform:translate(-100%,-50%);background:#e8451c;color:#fff;font-weight:900;font-size:14px;padding:5px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.28);white-space:nowrap}
-.zb-loc-bh{position:absolute;left:-6px;top:60px;width:90px;max-width:none;height:auto;border:2px solid #fff;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .zb-loc-addr{margin:0;font-size:14px;color:var(--ink-2)}
 .zb-loc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .zb-loc-btns a{display:block;text-align:center;padding:12px 6px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none}
