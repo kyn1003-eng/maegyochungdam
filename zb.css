@@ -267,11 +267,13 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-loc-frame{position:relative;width:100%;height:440px;border-radius:16px;overflow:hidden;border:2px solid var(--cd,#e8451c);background:#eef1f4}
 .zb-loc-frame iframe{position:absolute;left:-28%;top:calc(-26% - 68px);width:250%;height:calc(250% + 170px);border:0;pointer-events:none;transform:scale(.8);transform-origin:0 0}
 .zb-loc-click{position:absolute;inset:0;z-index:2}
-.zb-loc-pin{position:absolute;z-index:3;left:72%;top:74%;transform:translate(-50%,calc(-100% - 44px));pointer-events:none;background:#fff;padding:4px;border-radius:12px;border:3px solid #e8451c;box-shadow:0 6px 16px rgba(0,0,0,.3)}
-.zb-loc-pin img{display:block;width:150px;height:auto;border-radius:7px}
+.zb-loc-anc{position:absolute;z-index:3;left:68%;top:74%;width:0;height:0;pointer-events:none}
+.zb-loc-arrows{position:absolute;left:-250px;top:-200px;width:500px;height:400px;overflow:visible}
+.zb-loc-pin{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 44px));background:#fff;padding:4px;border-radius:12px;border:3px solid #e8451c;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.zb-loc-pin img{display:block;width:150px;max-width:none;height:auto;border-radius:7px}
 .zb-loc-pin i{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);font-style:normal;color:#e8451c;font-size:22px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.2)}
-.zb-loc-gate2{position:absolute;z-index:3;left:calc(72% - 26px);top:calc(74% - 22px);transform:translate(-100%,-50%);pointer-events:none;background:#1f2a3d;color:#fff;font-weight:800;font-size:13.5px;line-height:1.25;padding:6px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.28);white-space:nowrap;text-align:center}
-.zb-loc-gate2 b{display:block;color:#fff;background:#e8451c;border-radius:6px;padding:2px 8px;margin-top:3px;font-size:15px}
+.zb-loc-gate2{position:absolute;left:-118px;top:-17px;transform:translate(-100%,-50%);background:#e8451c;color:#fff;font-weight:900;font-size:14px;padding:5px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.28);white-space:nowrap}
+.zb-loc-bh{position:absolute;left:-6px;top:60px;width:90px;max-width:none;height:auto;border:2px solid #fff;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .zb-loc-addr{margin:0;font-size:14px;color:var(--ink-2)}
 .zb-loc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .zb-loc-btns a{display:block;text-align:center;padding:12px 6px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none}
