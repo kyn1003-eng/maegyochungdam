@@ -3,7 +3,9 @@
 사용: python3 sync/nearpages.py <사이트 폴더>
 - data/zb.json의 단지 중 매교역 4개 단지가 아닌 곳마다 near-*.html 페이지가 있게 한다(없으면 새로 만듦).
 - 매물이 없어진 단지 페이지는 지우지 않는다(페이지가 '매물 없음'을 스스로 보여 줌).
-- data/near.json(단지명→주소·표시이름)을 고치고, 첫 화면 '주변 단지 매물' 링크·sitemap.xml·llms.txt를 다시 쓴다.
+- data/near.json(단지명→주소·표시이름)을 고치고, 첫 화면 '주변 단지 매물' 링크를 다시 쓴다.
+- sitemap.xml에는 새 페이지 주소만 덧붙인다(기존 주소는 지우지 않음).
+- llms.txt는 주변 단지 링크 묶음만 원래 자리에서 바꿔 끼운다.
 - 바뀐 파일 목록을 한 줄에 하나씩 출력한다.
 """
 import json, os, re, sys, glob, datetime
@@ -57,18 +59,37 @@ for p in ['index.html', 'home.html']:
 today = datetime.date.today().isoformat()
 skip = {'admin.html', 'index.html', 'home.html', 'call.html', 'item.html', 'search.html'}
 pages = sorted(p for p in glob.glob('*.html') if p not in skip and not p.startswith('google'))
+# sitemap.xml: 기존 주소는 그대로 두고(계산기·알림 신청·리포트 등 따로 넣은 페이지 보존) 새 페이지만 덧붙인다.
 old = open('sitemap.xml', encoding='utf-8').read() if os.path.exists('sitemap.xml') else ''
 oldset = set(re.findall(r'<loc>([^<]+)</loc>', old))
-newset = {SITE + '/'} | {'%s/%s' % (SITE, p) for p in pages}
-if newset != oldset:
-    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', '  <url><loc>%s/</loc><lastmod>%s</lastmod></url>' % (SITE, today)]
-    xml += ['  <url><loc>%s/%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, today) for p in pages]
+want = [SITE + '/'] + ['%s/%s' % (SITE, p) for p in pages]
+add = [u for u in want if u not in oldset]
+if '</urlset>' in old:
+    if add:
+        head, _, tail = old.rpartition('</urlset>')
+        lines = ''.join('  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, today) for u in add)
+        write('sitemap.xml', head + lines + '</urlset>' + tail)
+else:
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    xml += ['  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (u, today) for u in want]
     write('sitemap.xml', '\n'.join(xml + ['</urlset>']) + '\n')
 
+# llms.txt: 주변 단지 링크 묶음을 원래 있던 자리(주요 페이지)에서 바꿔 끼운다. 다른 항목은 건드리지 않는다.
 if os.path.exists('llms.txt'):
     l = open('llms.txt', encoding='utf-8').read()
-    l = re.sub(r'\n- \[[^\]]+ 매물\]\(%s/near-[^)]+\)' % re.escape(SITE), '', l).rstrip('\n')
-    l += '\n' + '\n'.join('- [%s 매물](%s/%s.html)' % (v['name'], SITE, v['slug']) for v in near.values()) + '\n'
-    write('llms.txt', l)
+    pat = re.compile(r'^- \[[^\]]+ 매물\]\(%s/near-[^)]+\)[^\n]*(?:\n|$)' % re.escape(SITE), re.M)
+    block = ''.join('- [%s 매물](%s/%s.html)\n' % (v['name'], SITE, v['slug']) for v in near.values())
+    m = pat.search(l)
+    if m:
+        at = m.start()
+        rest = pat.sub('', l)
+        l2 = rest[:at] + block + rest[at:]
+    else:
+        sec = re.search(r'^## 주요 페이지\n(?:- [^\n]*\n)*', l, re.M)
+        if sec:
+            l2 = l[:sec.end()] + block + l[sec.end():]
+        else:
+            l2 = l.rstrip('\n') + '\n\n' + block
+    write('llms.txt', l2)
 
 for p in sorted(changed): print(p)
