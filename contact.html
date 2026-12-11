@@ -116,4 +116,48 @@
     });
   });
 })();
-</script><script src="dock.js?v=7" defer></script></body></html>
+</script><script src="dock.js?v=7" defer></script><style>.cf-done{display:grid;gap:12px;padding:18px;border:2px solid #f9550f;border-radius:14px;background:#fff}.cf-done b{font-size:16px;line-height:1.5}.cf-pre{white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.7;margin:0;padding:12px;background:#f7f7f8;border:1px solid #e5e5e5;border-radius:8px}.cf-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.cf-btn{display:grid;gap:2px;padding:14px 16px;border-radius:12px;text-decoration:none;border:1px solid #e5e5e5;background:#fff;color:#191919;font:inherit;text-align:left;cursor:pointer}.cf-btn b{font-size:17px}.cf-btn span{font-size:13px;opacity:.8}.cf-btn.sms{background:#f9550f;border-color:#f9550f;color:#fff}.cf-btn.k{background:#fee500;border-color:#fee500}.cf-btn.t{background:#03c75a;border-color:#03c75a;color:#fff}.cf-msg{color:#d93025;font-weight:700;margin:0}</style>
+<script>
+/* 상담문의 양식: 홈페이지에 저장하지 않고, 작성 내용을 문자·카카오톡·네이버 톡톡으로 바로 보냅니다. (2026-12-11) */
+(function () {
+  var TEL = '01080096252', KAKAO = 'https://open.kakao.com/o/se0zQ6hi', TALK = 'https://talk.naver.com/ct/wy4inii';
+  function copy(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; });
+    var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return Promise.resolve(ok);
+  }
+  function btn(cls, title, sub, href, text) {
+    var a = document.createElement('a'); a.className = 'cf-btn ' + cls; a.href = href; if (cls !== 'sms') { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = '<b></b><span></span>'; a.firstChild.textContent = title; a.lastChild.textContent = sub;
+    if (text) a.addEventListener('click', function () { copy(text); });
+    return a;
+  }
+  window.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (!form || !form.matches || !form.matches('form.form')) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var f = new FormData(form), g = function (k) { return String(f.get(k) || '').trim(); };
+    var old = form.querySelector('.cf-msg'); if (old) old.remove();
+    var say = function (t, el) { var p = document.createElement('p'); p.className = 'cf-msg'; p.textContent = t; form.appendChild(p); if (el) el.focus(); };
+    if (g('website')) return;
+    var phone = g('phone').replace(/[^0-9]/g, '');
+    if (!/^0\d{8,10}$/.test(phone)) return say('연락처를 확인해 주세요.', form.phone);
+    if (!form.consent.checked) return say('개인정보 수집·이용에 동의해 주셔야 보낼 수 있습니다.', form.consent);
+    var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
+    var text = ['[매교역청담부동산 상담문의]', g('name') ? '성함: ' + g('name') : '', '연락처: ' + pf, g('deal') ? '관심 거래: ' + g('deal') : '', g('message') ? '내용: ' + g('message') : ''].filter(Boolean).join('\n');
+    var box = document.createElement('div'); box.className = 'cf-done';
+    var b = document.createElement('b'); b.textContent = '아래 단추 중 편한 방법을 눌러 보내 주세요. 문자는 내용이 자동으로 채워지고, 카카오톡·톡톡은 내용이 복사되니 대화창에 붙여넣기만 하시면 됩니다. 홈페이지에는 저장되지 않습니다.';
+    var pre = document.createElement('pre'); pre.className = 'cf-pre'; pre.textContent = text;
+    var q = document.createElement('div'); q.className = 'cf-quick';
+    q.appendChild(btn('sms', '문자로 보내기', '내용 자동 입력', 'sms:' + TEL + '?body=' + encodeURIComponent(text)));
+    q.appendChild(btn('k', '카카오톡으로 보내기', '내용 복사 후 열림', KAKAO, text));
+    q.appendChild(btn('t', '톡톡으로 보내기', '내용 복사 후 열림', TALK, text));
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'cf-btn'; c.innerHTML = '<b>내용 복사</b><span>직접 붙여넣기</span>';
+    c.addEventListener('click', function () { copy(text).then(function (ok) { c.lastChild.textContent = ok ? '복사했습니다' : '위 글을 직접 복사해 주세요'; }); });
+    q.appendChild(c);
+    box.appendChild(b); box.appendChild(pre); box.appendChild(q);
+    form.replaceWith(box); box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, true);
+})();
+</script>
+</body></html>
