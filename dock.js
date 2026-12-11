@@ -11,6 +11,7 @@
     '#mc-dock .sms i{background:#fff;color:#b5151b;border:1.5px solid #b5151b}' +
     '#mc-dock .kakao i{background:#fee500;color:#3c1e1e}' +
     '#mc-dock .talk i{background:#03c75a;color:#fff}' +
+    '#mc-dock .book i{background:#fff;color:#E8451C;border:1.5px solid #E8451C}' +
     '#mc-dock .blog i{background:#fff;color:#03c75a;border:1.5px solid #03c75a}' +
     '#mc-dock .yt i{background:#fff;color:#e1251b;border:1.5px solid #e1251b}' +
     '#mc-dock .rp i{background:#1f2a3d;color:#fff}' +
@@ -33,12 +34,14 @@
     blog: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h9l5 5v13c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1zm8 1.5V9h4.5L13 4.5zM7 12v1.6h10V12H7zm0 3.4V17h7v-1.6H7z"/></svg>',
     yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6h15c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-15c-.8 0-1.5-.7-1.5-1.5v-9C3 6.7 3.7 6 4.5 6zM10 9v6l5-3-5-3z"/></svg>',
     rp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h3c.6 0 1 .4 1 1v15c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V5c0-.6.4-1 1-1h3V2zM5 9v10h14V9H5zm5.6 8.2-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4-5.8 5.8z"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5 3 10.6V20c0 .6.4 1 1 1h5.5v-5.5h5V21H20c.6 0 1-.4 1-1v-9.4l-9-7.1z"/></svg>'
   };
   var items = [
     ['call', 'tel:01080096252', '전화', false],
     ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
+    ['book', '/book.html', '예약', false],
     ['rp', '/report/', '리포트', false],
     ['blog', 'https://blog.naver.com/yn1003-', '블로그', true],
     ['yt', 'https://www.youtube.com/channel/UCO542LmXn5EFLCnvHFq-dvA', '유튜브', true],
