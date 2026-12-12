@@ -9,7 +9,7 @@ OUT = 'data/channels.json'
 N = 4
 # 홈페이지에 보이지 않게 할 영상 ID·블로그 주소 (거래 끝난 매물 등)
 HIDE_YT = {'IGUsCW2vXiQ'}  # 힐스테이트푸르지오수원 27평 8억 5천 — 거래 완료(2026-12-12)
-HIDE_BLOG = set()
+HIDE_BLOG = {'https://blog.naver.com/yn1003-/224512775720'}  # 같은 매물 블로그 글 — 거래 완료(2026-12-12)
 
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (maegyochungdam.com channel sync)'})
