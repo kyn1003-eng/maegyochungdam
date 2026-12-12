@@ -7,6 +7,9 @@ BLOG_RSS = 'https://rss.blog.naver.com/yn1003-.xml'
 YT_RSS = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCO542LmXn5EFLCnvHFq-dvA'
 OUT = 'data/channels.json'
 N = 4
+# 홈페이지에 보이지 않게 할 영상 ID·블로그 주소 (거래 끝난 매물 등)
+HIDE_YT = {'IGUsCW2vXiQ'}  # 힐스테이트푸르지오수원 27평 8억 5천 — 거래 완료(2026-12-12)
+HIDE_BLOG = set()
 
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (maegyochungdam.com channel sync)'})
@@ -22,7 +25,7 @@ def blog():
         pub = it.findtext('pubDate') or ''
         try: d = parsedate_to_datetime(pub).strftime('%Y-%m-%d')
         except Exception: d = ''
-        if title and link:
+        if title and link and link not in HIDE_BLOG:
             out.append({'title': title, 'url': link, 'date': d})
         if len(out) >= N: break
     return out
@@ -37,7 +40,7 @@ def youtube():
         link = e.find('a:link', ns)
         href = link.get('href') if link is not None else ''
         pub = (e.findtext('a:published', default='', namespaces=ns) or '')[:10]
-        if vid and title:
+        if vid and title and vid not in HIDE_YT:
             url = 'https://www.youtube.com/shorts/' + vid if '/shorts/' in href else 'https://www.youtube.com/watch?v=' + vid
             out.append({'title': title, 'id': vid, 'url': url, 'date': pub})
         if len(out) >= N: break
@@ -47,6 +50,8 @@ def main():
     try: old = json.load(open(OUT, encoding='utf-8'))
     except Exception: old = {}
     data = dict(old)
+    data['youtube'] = [v for v in data.get('youtube', []) if v.get('id') not in HIDE_YT]
+    data['blog'] = [v for v in data.get('blog', []) if v.get('url') not in HIDE_BLOG]
     for key, fn in (('blog', blog), ('youtube', youtube)):
         try:
             v = fn()

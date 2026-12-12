@@ -5,7 +5,7 @@ python3 sync/listingpages.py <저장소 폴더> [zb.json 경로(생략하면 저
   (층 표기가 숫자↔저/중/고로 바뀐 경우는 같은 매물로 본다).
 - 직방에서 빠진 매물: 파일은 지우지 않고 노출만 내린다
   (검색 제외 noindex, 리포트 목록·sitemap.xml·llms.txt에서 빼고, 글 위에 '광고 종료' 안내).
-- 다시 나타나면 노출을 되살린다.
+- 다시 나타나면 노출을 되살린다. 단, "sold": true 로 표시한 매물(거래 완료)은 직방에 남아 있어도 계속 내린다.
 - 가격이 바뀐 매물은 글을 고치지 않고 알려만 준다.
 - 바뀐 파일 이름을 'CHANGED <파일>' 형식으로 출력한다.
 """
@@ -36,7 +36,7 @@ BANNER='<div class="rp-ended">광고가 끝난 매물입니다. 비슷한 매물
 OLD_BANNER='<div class="rp-ended">광고가 끝난 매물입니다. 비슷한 매물은 010-8009-6252로 문의해 주세요.</div>'
 report=[]
 for e in reg:
-    m=match(e); was=e['active']; now=bool(m)
+    m=match(e); was=e['active']; now=bool(m) and not e.get('sold')
     if now and not any((i.get('price'),i.get('deposit'),i.get('rent'))==(e['price'],e['deposit'],e['rent']) for i in m):
         i=m[0]; report.append(f"가격 바뀜: {e['title'][:30]}… 직방 {i.get('price') or i.get('deposit')}/{i.get('rent')} (글은 {e['price'] or e['deposit']}/{e['rent']})")
     e['active']=now

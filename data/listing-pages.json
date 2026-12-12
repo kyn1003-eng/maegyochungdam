@@ -15,7 +15,8 @@
   "deposit": 0,
   "rent": 0,
   "features": "탑층·에어컨4대·인덕션·줄눈",
-  "active": true
+  "active": false,
+  "sold": true
  },
  {
   "file": "report/listing-skview-105-35py-sale-2026-12.html",
