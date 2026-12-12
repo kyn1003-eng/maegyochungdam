@@ -267,6 +267,8 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-loc-frame{position:relative;width:100%;height:440px;border-radius:16px;overflow:hidden;border:2px solid var(--cd,#e8451c);background:#eef1f4}
 .zb-loc-frame iframe{position:absolute;left:0;top:-170px;width:100%;height:calc(100% + 170px);border:0;pointer-events:none}
 .zb-loc-click{position:absolute;inset:0;z-index:2}
+.zb-loc-img{display:block;width:100%;height:100%;object-fit:cover;object-position:88% 55%}
+.zb-loc-cr{position:absolute;left:8px;bottom:6px;z-index:1;font-size:11px;color:#555;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px}
 .zb-loc-pin{position:absolute;z-index:3;left:50%;top:calc(50% - 85px);transform:translate(-50%,calc(-100% - 46px));pointer-events:none;background:#e8451c;color:#fff;font-weight:900;font-size:20px;letter-spacing:-.02em;padding:8px 16px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.28);white-space:nowrap}
 .zb-loc-pin i{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font-style:normal;color:#e8451c;font-size:22px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.2)}
 .zb-loc-addr{margin:0;font-size:14px;color:var(--ink-2)}
