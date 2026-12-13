@@ -175,8 +175,9 @@
     if (isApt) box.appendChild(el('a', { cls: 'zb-apt-btn', href: 'apt.html#all', 'aria-current': (!cur || cur === 'all') ? 'page' : null }, [el('b', { text: '전체' }), el('small', { text: live().length + '건' })]));
     keys.forEach(function (k) {
       var n = itemsOf(k).length;
+      if (!isApt && !n) return; /* 첫 화면: 매물 없는 단지는 숨기고 건수도 표시하지 않음 */
       box.appendChild(el('a', { cls: 'zb-apt-btn' + (MAIN.indexOf(k) >= 0 ? ' main' : ''), href: 'apt.html#' + k, 'aria-current': isApt && cur === k ? 'page' : null },
-        [el('b', { text: state.data.complexes[k] }), el('small', { text: n + '건' })]));
+        isApt ? [el('b', { text: state.data.complexes[k] }), el('small', { text: n + '건' })] : [el('b', { text: state.data.complexes[k] })]));
     });
   }
   function renderComplexCounts() {
