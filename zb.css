@@ -282,3 +282,8 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-cta-pair{align-items:stretch}
 .zb-cta-pair .zb-sell-cta,.zb-cta-pair .zb-sell-cta.tour{background:#fff;border:2px solid var(--cd);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap}
 .zb-cta-pair .zb-sell-cta em{margin-top:auto;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap}
+
+.zb-tour-form-wrap{border:1px solid var(--line);border-top:3px solid var(--cd);border-radius:var(--radius,14px);background:#fff;padding:24px;display:grid;gap:18px;scroll-margin-top:90px}
+@media (max-width:600px){.zb-tour-form-wrap{padding:18px}}
+.zb-tour-item{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--cd-soft,#fff3ee);border:1px solid #fbd3c0}.zb-tour-item b{font-size:14px;color:var(--cd)}.zb-tour-item span{font-weight:700;word-break:keep-all}
+.zb-sell input[type=date]{min-height:44px}

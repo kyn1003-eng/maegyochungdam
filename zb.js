@@ -399,7 +399,7 @@
       el('div', { cls: 'price-big t-' + dealCls(it.deal), text: priceText(it) }),
       el('div', { cls: 'small muted', text: '단위: 만원 · 희망가(호가)' }),
       el('div', { cls: 'small num', text: (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor }),
-      el('a', { cls: 'zb-visit', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it); } }, [el('b', { text: '이 집 보러 가기' }), el('span', { text: '카카오톡으로 방문 예약 · 매물 정보가 자동 복사됩니다' })]),
+      el('a', { cls: 'zb-visit', href: 'tour.html?m=' + encodeURIComponent([it.apt, it.pyeong ? it.pyeong + '평' : '', it.deal, priceText(it), [it.dong, it.floor].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '#tour-form' }, [el('b', { text: '이 집 투어 신청' }), el('span', { text: '보고 싶은 날짜를 남기시면 일정을 잡아 연락드립니다' })]),
       el('div', { cls: 'zb-ask' }, [
         el('a', { cls: 'btn', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#fee500;border-color:#fee500;color:#191919', text: '카카오톡 문의' }),
         el('a', { cls: 'btn', href: TALK_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#03c75a;border-color:#03c75a;color:#fff', text: '네이버 톡톡 문의' })]),
@@ -535,6 +535,34 @@
       out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
+  function renderTour() {
+    var form = document.getElementById('zb-tour-form'); if (!form || form.dataset.ready) return;
+    form.dataset.ready = '1';
+    var picked = ''; try { picked = new URLSearchParams(location.search).get('m') || ''; } catch (e) {}
+    picked = picked.slice(0, 200);
+    var itemBox = document.getElementById('zb-tour-item');
+    if (picked && itemBox) { itemBox.hidden = false; itemBox.appendChild(el('b', { text: '보고 싶은 매물' })); itemBox.appendChild(el('span', { text: picked })); }
+    var out = document.getElementById('zb-tour-result');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = new FormData(form), g = function (k) { return String(f.get(k) || '').trim(); };
+      var phone = g('phone').replace(/[^0-9]/g, '');
+      out.textContent = '';
+      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      var apts = f.getAll('apt').map(String).join(', ');
+      var md = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return d; var w = '일월화수목금토'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay()); return (+m[2]) + '월 ' + (+m[3]) + '일(' + w + ')'; };
+      var days = [g('date'), g('date2')].filter(Boolean).map(md).join(', ');
+      var when = [days, g('time')].filter(Boolean).join(' ');
+      var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
+      var text = ['[매교역청담부동산 매물투어 신청]', picked ? '매물: ' + picked : '', apts ? '단지: ' + apts : '', g('deal') ? '거래: ' + g('deal') : '', g('size') ? '평형: ' + g('size') : '', g('budget') ? '예산: ' + g('budget') : '', g('move') ? '입주 희망: ' + g('move') : '', when ? '투어 희망: ' + when : '', g('memo') ? '내용: ' + g('memo') : '', g('name') ? '성함: ' + g('name') : '', '연락처: ' + pf].filter(Boolean).join('\n');
+      var btns = [kakaoBtn(text), talkBtn(text), el('a', { cls: 'zb-quick-btn call', href: 'sms:01080096252?body=' + encodeURIComponent(text) }, [el('b', { text: '문자로 보내기' }), el('span', { text: '휴대폰 문자 앱이 열립니다' })]), el('button', { type: 'button', cls: 'zb-quick-btn copy', onclick: async function (e) { var ok = await copy(text); e.currentTarget.lastChild.textContent = ok ? '복사했습니다' : '아래 글을 직접 복사해 주세요'; } }, [el('b', { text: '내용 복사' }), el('span', { text: '카톡·톡톡에 붙여넣기' })])];
+      out.appendChild(el('div', { cls: 'zb-done' }, [
+        el('b', { text: '아래 버튼 중 하나로 보내 주시면 신청이 접수됩니다. 카카오톡·톡톡은 작성한 내용이 복사되니 대화창에 붙여넣기만 하시면 됩니다.' }),
+        el('pre', { cls: 'zb-pre', text: text }), el('div', { cls: 'zb-quick' }, btns),
+        el('p', { cls: 'small muted', text: '집주인·세입자와 시간을 맞춘 뒤 투어 일정을 확정해 연락드립니다.' })]));
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
   function render() {
     var page = document.body.getAttribute('data-zb-page');
     if (page === 'home') renderHome();
@@ -542,6 +570,7 @@
     if (page === 'item') renderItem();
     if (page === 'list') renderLists();
     if (page === 'sell') renderSell();
+    if (page === 'tour') renderTour();
     document.querySelectorAll('[data-zb-n]').forEach(function (n) { n.textContent = live().length; });
   }
 
