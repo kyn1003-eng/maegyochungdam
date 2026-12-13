@@ -287,3 +287,4 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:600px){.zb-tour-form-wrap{padding:18px}}
 .zb-tour-item{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--cd-soft,#fff3ee);border:1px solid #fbd3c0}.zb-tour-item b{font-size:14px;color:var(--cd)}.zb-tour-item span{font-weight:700;word-break:keep-all}
 .zb-sell input[type=date]{min-height:44px}
+.zb-tour-item[hidden]{display:none}
