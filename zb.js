@@ -559,7 +559,7 @@
       out.appendChild(el('div', { cls: 'zb-done' }, [
         el('b', { text: '아래 버튼 중 하나로 보내 주시면 신청이 접수됩니다. 카카오톡·톡톡은 작성한 내용이 복사되니 대화창에 붙여넣기만 하시면 됩니다.' }),
         el('pre', { cls: 'zb-pre', text: text }), el('div', { cls: 'zb-quick' }, btns),
-        el('p', { cls: 'small muted', text: '집주인·세입자와 시간을 맞춘 뒤 투어 일정을 확정해 연락드립니다.' })]));
+        el('p', { cls: 'small muted', text: '방문 가능한 시간을 확인한 뒤 투어 일정을 확정해 연락드립니다.' })]));
       out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
