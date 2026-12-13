@@ -56,6 +56,18 @@ for p in ['index.html', 'home.html']:
     h2 = re.sub(r'<p class="zb-near">주변 단지 매물: .*?</p>', '<p class="zb-near">주변 단지 매물: ' + link + '</p>', h, flags=re.S)
     write(p, h2)
 
+# 첫 화면 단지별 매물 수를 HTML에 미리 적어 둔다(검색엔진·AI가 스크립트 없이도 숫자를 읽도록). 화면에서는 zb.js가 다시 계산한다.
+meta = json.load(open('data/meta.json', encoding='utf-8')) if os.path.exists('data/meta.json') else {}
+live = [i for i in data['items'] if not (meta.get(str(i.get('id'))) or {}).get('hidden')]
+def of(key): return [i for i in live if not key or i['key'] == key or (key == 'others' and i['key'] not in MAIN)]
+for p in ['index.html', 'home.html']:
+    if not os.path.exists(p): continue
+    h = open(p, encoding='utf-8').read()
+    h = re.sub(r'(<b data-zb-count="([^"|]*)\|([^"]*)">)[^<]*(</b>)', lambda m: m.group(1) + str(sum(1 for i in of(m.group(2)) if i.get('deal') == m.group(3))) + m.group(4), h)
+    h = re.sub(r'(<([a-z]+)[^>]*data-zb-total="([^"]*)"[^>]*>)[^<]*(</\2>)', lambda m: m.group(1) + '%d건' % len(of(m.group(3))) + m.group(4), h)
+    h = re.sub(r'(<([a-z]+)[^>]*data-zb-deal="([^"]*)"[^>]*>)[^<]*(</\2>)', lambda m: m.group(1) + '%d건' % sum(1 for i in live if i.get('deal') == m.group(3)) + m.group(4), h)
+    write(p, h)
+
 today = datetime.date.today().isoformat()
 skip = {'admin.html', 'index.html', 'home.html', 'call.html', 'item.html', 'search.html'}
 pages = sorted(p for p in glob.glob('*.html') if p not in skip and not p.startswith('google'))

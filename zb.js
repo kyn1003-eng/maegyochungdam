@@ -229,7 +229,7 @@
     renderAptButtons(document.getElementById('zb-apt-buttons'));
     renderComplexCounts();
     var hint = document.getElementById('zb-admin-hint');
-    if (hint) hint.hidden = !state.canEdit;
+    if (hint) { hint.hidden = !state.canEdit; if (state.canEdit && !hint.textContent) hint.textContent = '매물 상세 화면 아래 «관리자» 칸에서 사진을 올리고, «메인 추천 매물에 올리기»를 체크하면 여기에 먼저 나옵니다. 매교역 4개 단지 14개, 그 외 단지 6개까지 보이며, 빈자리는 최근 매물로 자동으로 채웁니다.'; }
   }
 
   /* 추천 카드: 정확히 2줄 높이 창 + 오른쪽 굵은 막대와 ▲▼ 버튼으로 넘겨 보기 */
