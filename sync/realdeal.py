@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -50,8 +51,17 @@ def fetch(key, lawd, ym):
     while True:
         q = urllib.parse.urlencode({"serviceKey": key, "LAWD_CD": lawd,
                                     "DEAL_YMD": ym, "numOfRows": 1000, "pageNo": page})
-        with urllib.request.urlopen(API + "?" + q, timeout=40) as r:
-            body = r.read()
+        body = None
+        for i in range(4):  # 서버가 가끔 연결을 끊음 → 다시 시도
+            try:
+                with urllib.request.urlopen(API + "?" + q, timeout=40) as r:
+                    body = r.read()
+                break
+            except Exception as e:
+                if i == 3:
+                    raise
+                print("다시 시도", lawd, ym, e)
+                time.sleep(5 * (i + 1))
         root = ET.fromstring(body)
         code = (root.findtext(".//resultCode") or "").strip()
         if code not in ("00", "000"):
