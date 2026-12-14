@@ -17,10 +17,10 @@ jobs:
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
       - run: |
-          if [ -n "$(git status --porcelain market.html data/realdeal.json)" ]; then
+          if [ -n "$(git status --porcelain market.html index.html home.html realdeal.html complex.html data/realdeal.json)" ]; then
             git config user.name maegyochungdam-site
             git config user.email site@maegyochungdam.com
-            git add market.html data/realdeal.json
+            git add market.html index.html home.html realdeal.html complex.html data/realdeal.json
             git commit -m "실거래가 갱신"
             git pull --rebase -q origin main
             git push -q origin HEAD:main
