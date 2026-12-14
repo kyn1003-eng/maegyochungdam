@@ -60,6 +60,15 @@
   });
   document.body.appendChild(nav);
 
+  /* PC(왼쪽 메뉴)에서는 상담문의를 펼쳐 둔다 */
+  try {
+    var dq = document.querySelector('.site-header details.zb-consult');
+    var mq = window.matchMedia('(min-width:1200px)');
+    var setOpen = function () { if (dq) dq.open = mq.matches; };
+    setOpen();
+    if (mq.addEventListener) mq.addEventListener('change', setOpen);
+  } catch (e) {}
+
   /* 다른 앱 화면 안에 열려 전화 연결이 막힐 때: 새 창으로 전화 연결 페이지를 열어 바로 다이얼로 넘김 */
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }

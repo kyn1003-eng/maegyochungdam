@@ -96,3 +96,14 @@ body{padding-left:248px}
 @media (max-width:900px){.nav .nav-mine{border-bottom:1px solid var(--line);padding:6px 0}.nav .nav-mine span{padding-left:8px}.nav .nav-all{padding:12px 8px}}
 @media (min-width:1200px){.site-header .nav .nav-all{background:var(--brand-soft,#fff1ec)}.site-header .nav .nav-mine{padding:2px 6px 6px}}
 @media (max-width:900px){.nav .nav-mine a{border-bottom:0!important}}
+@media (min-width:1200px){
+.site-header .zb-consult>summary{pointer-events:none}
+.site-header .zb-consult>summary::after{content:""}
+.site-header .zb-consult-menu{gap:4px;padding:2px 0 0 8px}
+.site-header .zb-consult-menu a{padding:7px 12px;font-size:13.5px}
+}
+/* 상단 띠: 간판 사진은 잘리지 않게 전체로 */
+@media (min-width:1200px){
+.pc-top-ph{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.pc-top-ph img:last-child{width:auto;aspect-ratio:1069/1100;object-fit:contain;background:#fff}
+}
