@@ -33,7 +33,7 @@ body{padding-left:248px}
 /* PC 전용 상단 띠 (청담 이름 + 사진) */
 .pc-top{display:none}
 @media (min-width:1200px){
-.pc-top{display:flex;align-items:center;gap:28px;padding:22px 32px;background:linear-gradient(120deg,#E8451C 0%,#e0470b 100%);color:#fff}
+.pc-top{display:flex;align-items:center;gap:28px;padding:22px 32px;background:linear-gradient(120deg,#f9550f 0%,#e0470b 100%);color:#fff}
 .pc-top-txt{flex:none}
 .pc-top-txt b{display:block;font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
 .pc-top-txt span{display:block;margin-top:6px;font-size:15px;opacity:.92}
