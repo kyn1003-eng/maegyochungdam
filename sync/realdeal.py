@@ -131,7 +131,7 @@ def main():
                 f'<td class="num">{x["area"]:g}㎡</td><td class="num">{x["floor"]}층</td>'
                 f'<td class="s num">{won(x["amount"])}</td></tr>' for x in v[:PER_CARD])
         else:
-            body = '<tr><td colspan="4" class="muted">최근 신고된 거래가 없습니다</td></tr>'
+            body = '<tr><td colspan="4" class="muted">최근 매매 신고가 없습니다. 분양권 거래는 이 자료에 들어 있지 않습니다.</td></tr>'
         cards.append(
             f'<div class="mk-card"><div class="mk-head"><b><a href="{page}">{name}</a></b>'
             f'<span class="mk-cnt num">최근 {MONTHS}개월 <em class="s">{len(v)}건</em></span></div>'
