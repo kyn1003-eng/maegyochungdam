@@ -214,11 +214,52 @@ def page_html(deals, stamp):
             f'<p class="rdp-jump">{jump}</p>' + "".join(out) + '<!--rdp:end-->')
 
 
+SHORT = {"complex-skview.html": "푸르지오SK뷰", "complex-hillstate.html": "힐스테이트푸르지오",
+         "complex-ipark-xi.html": "센트럴아이파크자이", "complex-palucid.html": "매교역팰루시드"}
+
+
+def put_hero(path, deals, day, area=84):
+    """첫 화면 오른쪽 「오늘의 매교역 시세」: 84㎡ 호가(시세표)와 최근 실거래."""
+    h = open(path, encoding="utf-8").read()
+    if 'class="office-photo"' not in h:
+        return
+    a = h.find('id="market-wide"')
+    rows = []
+    for name, page, _ in APTS:
+        ask = "-"
+        c = h.find(f'<b><a href="{page}">', a) if a >= 0 else -1
+        if c >= 0:
+            m = re.compile(r'<tr><td>%d㎡</td><td class="s num">([^<]*)</td>' % area).search(h, c)
+            nxt = h.find('class="mk-card"', c + 10)
+            if m and (nxt < 0 or m.start() < nxt):
+                ask = m.group(1)
+        d = next((x for x in deals.get(name, []) if int(x["area"]) == area), None)
+        deal = (f'<span class="deal">{won(d["amount"])}</span><small>{d["date"][5:].replace("-", ".")} 계약 · {d["floor"]}층</small>'
+                if d else '<span class="deal">-</span><small>최근 매매 신고 없음</small>')
+        rows.append(f'<tr><td>{SHORT[page]}</td><td><span class="ask">{ask}</span><small>광고 호가</small></td><td>{deal}</td></tr>')
+    m2 = re.search(r'<span class="small muted num">([^<]*) 기준</span>', h[a:]) if a >= 0 else None
+    ask_day = m2.group(1) if m2 else ""
+    box = (f'<!--hq:start--><div class="hq-h"><b>오늘의 매교역 시세</b><span>전용 {area}㎡ 매매</span></div>'
+           f'<table class="hq-t"><thead><tr><th>단지</th><th>호가(가장 많은 구간)</th><th>최근 실거래</th></tr></thead><tbody>'
+           + "".join(rows) + '</tbody></table>'
+           f'<div class="hq-links"><a href="market.html">단지별 시세 전체</a><a href="realdeal.html">실거래가 전체</a></div>'
+           f'<p class="hq-note">호가는 {ask_day} 네이버부동산 광고 기준, 실거래는 국토교통부 신고 자료({day.year}년 {day.month}월 {day.day}일 기준)입니다.</p><!--hq:end-->')
+    if "<!--hq:start-->" in h:
+        h2 = re.sub(r"<!--hq:start-->.*?<!--hq:end-->", lambda m: box, h, count=1, flags=re.S)
+    else:
+        e = h.find('</figure>', h.find('class="office-photo"')) + len('</figure>')
+        h2 = h[:e] + '<aside class="hero-quote" aria-label="오늘의 매교역 시세">' + box + '</aside>' + h[e:]
+    if h2 != h:
+        open(path, "w", encoding="utf-8").write(h2)
+
+
 def render(deals, day):
     stamp = f"{day.year}년 {day.month}월 {day.day}일"
     for f in ("index.html", "home.html"):
         put_cards(os.path.join(ROOT, f), deals, 3)
     put_cards(os.path.join(ROOT, "market.html"), deals, 5)
+    for f in ("index.html", "home.html"):
+        put_hero(os.path.join(ROOT, f), deals, day)
     put(os.path.join(ROOT, "market.html"),
         f'<!--rd:start--><p class="small muted" style="margin-top:0">위 시세표 카드마다 국토교통부에 신고된 최근 실거래를 함께 적었습니다 '
         f'(<span class="num">{stamp} 기준</span>). 평형별 최고·최저 거래가와 최근 {MONTHS}개월 거래 내역 전체는 실거래가 페이지에서 볼 수 있습니다.</p>'

@@ -53,3 +53,37 @@ body{padding-left:248px}
 .site-header .header-call b{font-size:19px}
 .pc-top{padding:14px 28px}.pc-top-txt b{font-size:28px}.pc-top-ph img{height:92px}
 }
+/* PC: 상단 띠 크게, 첫 화면 사무소 사진은 띠로 옮기고 숨김 */
+@media (min-width:1200px){
+.pc-top{padding:34px 40px;gap:36px}
+.pc-top-txt b{font-size:46px}
+.pc-top-txt span{font-size:17px;margin-top:10px}
+.pc-top-txt a{font-size:26px;margin-top:14px}
+.pc-top-ph{gap:14px}
+.pc-top-ph img{height:180px;border-radius:12px}
+.hero .office-photo{display:none}
+}
+@media (min-width:1200px) and (max-height:860px){
+.pc-top{padding:24px 32px}.pc-top-txt b{font-size:38px}.pc-top-txt a{font-size:22px}.pc-top-ph img{height:140px}
+}
+
+/* 첫 화면 오른쪽: 오늘의 매교역 시세 (PC만, 휴대폰은 사무소 사진 그대로) */
+.hero-quote{display:none}
+@media (min-width:1200px){
+.hero .hero-quote{display:block;border:1px solid #f3e2da;border-radius:16px;background:#fffaf8;padding:20px 20px 16px;align-self:stretch}
+.hq-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.hq-h b{font-size:20px;color:var(--ink)}
+.hq-h span{font-size:12.5px;color:var(--muted)}
+.hq-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.hq-t th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:0 6px 8px}
+.hq-t td{padding:11px 6px;border-top:1px solid #f0e2dc;vertical-align:top}
+.hq-t td:first-child{font-weight:700;color:var(--ink);word-break:keep-all}
+.hq-t .ask{color:var(--sale);font-weight:800;white-space:nowrap}
+.hq-t .deal{font-weight:800;color:var(--ink);white-space:nowrap}
+.hq-t small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.hq-links{display:flex;gap:8px;margin-top:12px}
+.hq-links a{flex:1;text-align:center;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:14px;color:var(--ink-2)}
+.hq-links a:first-child{background:var(--brand);border-color:var(--brand);color:#fff}
+.hq-note{margin:10px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+}
+@media (min-width:1200px){.hero .hero-quote .hq-note{font-size:11.5px;line-height:1.5;margin:10px 0 0;color:var(--muted)}}
