@@ -253,6 +253,35 @@ def put_hero(path, deals, day, area=84):
         open(path, "w", encoding="utf-8").write(h2)
 
 
+def put_complex_counts():
+    """아파트 단지정보(complex.html) 카드의 매매·전세·월세 숫자를 매교역 전체 매물 수(네이버 집계)로."""
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    a = src.find('id="market-wide"')
+    m0 = re.search(r'<span class="small muted num">([^<]*) 기준</span>', src[a:]) if a >= 0 else None
+    if not m0:
+        return
+    day = m0.group(1)
+    path = os.path.join(ROOT, "complex.html")
+    h = open(path, encoding="utf-8").read()
+    h0 = h
+    for _, page, _ in APTS:
+        m = re.search(r'<b><a href="%s">[^<]*</a></b><span class="mk-cnt num"><em class="s">매매 (\d+)</em> · '
+                      r'<em class="j">전세 (\d+)</em> · <em class="w">월세 (\d+)</em>' % re.escape(page), src[a:])
+        if not m:
+            continue
+        base = page[:-5]
+        for kind, n in zip(("sale", "jeonse", "wolse"), m.groups()):
+            h = re.sub(r'(<a style="text-decoration:none" href="%s-%s\.html"><div><small class="t-[^"]+">[^<]+</small><b>)\d+(</b>)'
+                       % (re.escape(base), kind), lambda x: x.group(1) + n + x.group(2), h, count=1)
+    note = f'<!--cc:start--><p class="small muted" style="margin:-8px 0 18px">단지별 숫자는 {day} 네이버부동산에 올라온 매교역 전체 매물 수입니다. 같은 세대의 중복 광고는 1건으로 셌습니다.</p><!--cc:end-->'
+    if "<!--cc:start-->" in h:
+        h = re.sub(r"<!--cc:start-->.*?<!--cc:end-->", lambda x: note, h, count=1, flags=re.S)
+    else:
+        h = h.replace('<div class="complex-grid">', note + '<div class="complex-grid">', 1)
+    if h != h0:
+        open(path, "w", encoding="utf-8").write(h)
+
+
 def render(deals, day):
     stamp = f"{day.year}년 {day.month}월 {day.day}일"
     for f in ("index.html", "home.html"):
@@ -265,6 +294,7 @@ def render(deals, day):
         f'(<span class="num">{stamp} 기준</span>). 평형별 최고·최저 거래가와 최근 {MONTHS}개월 거래 내역 전체는 실거래가 페이지에서 볼 수 있습니다.</p>'
         f'<p><a class="btn" href="realdeal.html">매교역 아파트 실거래가 전체 보기</a></p><!--rd:end-->')
     put(os.path.join(ROOT, "realdeal.html"), page_html(deals, stamp), "rdp")
+    put_complex_counts()
 
 
 if __name__ == "__main__":
