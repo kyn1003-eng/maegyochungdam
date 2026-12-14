@@ -73,6 +73,9 @@ def won(v):
     return f"{e}억" if e else f"{m:,}만"
 
 
+SEEN = set()
+
+
 def main():
     key = os.environ.get("MOLIT_KEY", "").strip()
     if not key:
@@ -85,6 +88,7 @@ def main():
                 if (r.get("cdealType") or "").strip():  # 해제된 거래 제외
                     continue
                 n = norm(r.get("aptNm"))
+                if re.search(r'팰|세류|매교', r.get('aptNm','')+r.get('umdNm','')): SEEN.add((lawd, r.get('umdNm',''), r.get('aptNm','')))
                 for name, _, ok in APTS:
                     if ok(n):
                         try:
@@ -99,6 +103,7 @@ def main():
                         except (KeyError, ValueError):
                             pass
                         break
+    print('참고 단지명:', sorted(SEEN))
     total = sum(len(v) for v in deals.values())
     if not total:
         print("가져온 거래 없음 — 바꾸지 않음")
