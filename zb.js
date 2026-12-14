@@ -499,7 +499,7 @@
     try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
     try { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
   }
-  var KAKAO_URL = 'https://open.kakao.com/o/se0zQ6hi'; /* 카카오톡 상담(오픈채팅) 주소 */
+  var KAKAO_URL = 'https://pf.kakao.com/_xmxaMxnX/chat'; /* 카카오톡 채널 1:1 채팅 주소 */
   function kakaoBtn(text) {
     return el('a', { cls: 'zb-quick-btn kakao', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { if (text) copy(text); } },
       [el('b', { text: '카카오톡으로 보내기' }), el('span', { text: '내용이 복사됩니다 · 카카오톡 창에 붙여넣기' })]);

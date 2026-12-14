@@ -39,7 +39,7 @@
   };
   var items = [
     ['call', 'tel:01080096252', '전화', false],
-    ['kakao', 'https://open.kakao.com/o/se0zQ6hi', '카톡', true],
+    ['kakao', 'https://pf.kakao.com/_xmxaMxnX/chat', '카톡', true],
     ['talk', 'https://talk.naver.com/ct/wy4inii', '톡톡', true],
     ['book', '/book.html', '예약', false],
     ['rp', '/report/', '리포트', false],
