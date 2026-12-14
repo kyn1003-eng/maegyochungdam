@@ -107,3 +107,5 @@ body{padding-left:248px}
 .pc-top-ph{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
 .pc-top-ph img:last-child{width:auto;aspect-ratio:1069/1100;object-fit:contain;background:#fff}
 }
+/* 첫 화면 H1 안의 검색어 줄 (모양은 기존 작은 글씨와 같게) */
+.hero h1 .h1-kw{display:block;margin-bottom:14px;font-size:13px;line-height:1.4;letter-spacing:.06em;font-weight:700;color:var(--brand-deep)}
