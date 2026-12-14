@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade"
+API_SILV = "https://apis.data.go.kr/1613000/RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade"  # 분양권·입주권 전매
 LAWD = ["41115", "41113"]  # 수원 팔달구, 권선구
 MONTHS = 6
 PER_CARD = 10
@@ -47,7 +48,7 @@ def months_back(n):
     return out
 
 
-def fetch(key, lawd, ym):
+def fetch(key, lawd, ym, api=API):
     rows, page = [], 1
     while True:
         q = urllib.parse.urlencode({"serviceKey": key, "LAWD_CD": lawd,
@@ -55,7 +56,7 @@ def fetch(key, lawd, ym):
         body = None
         for i in range(4):  # 서버가 가끔 연결을 끊음 → 다시 시도
             try:
-                with urllib.request.urlopen(API + "?" + q, timeout=40) as r:
+                with urllib.request.urlopen(api + "?" + q, timeout=40) as r:
                     body = r.read()
                 break
             except Exception as e:
@@ -74,6 +75,11 @@ def fetch(key, lawd, ym):
         if page * 1000 >= total or not items:
             return rows
         page += 1
+
+
+def tag(x):
+    t = x.get("type")
+    return f' <small class="rd-tag">{t}</small>' if t else ""
 
 
 def won(v):
@@ -96,26 +102,39 @@ def main():
             print("MOLIT_KEY 없음 — 건너뜀")
         return 0
     deals = {a[0]: [] for a in APTS}
+    def add(r, kind):
+        if (r.get("cdealType") or "").strip():  # 해제된 거래 제외
+            return
+        n = norm(r.get("aptNm"))
+        for name, _, ok in APTS:
+            if ok(n):
+                try:
+                    d = dt.date(int(r["dealYear"]), int(r["dealMonth"]), int(r["dealDay"]))
+                    x = {"date": d.isoformat(),
+                         "area": round(float(r.get("excluUseAr") or 0), 2),
+                         "floor": r.get("floor", ""),
+                         "amount": int(r["dealAmount"].replace(",", "")),
+                         "gbn": r.get("dealingGbn", "")}
+                    if kind:
+                        x["type"] = kind
+                    deals[name].append(x)
+                except (KeyError, ValueError):
+                    pass
+                return
+
+    silv_ok = True
     for ym in months_back(MONTHS):
         for lawd in LAWD:
             for r in fetch(key, lawd, ym):
-                if (r.get("cdealType") or "").strip():  # 해제된 거래 제외
-                    continue
-                n = norm(r.get("aptNm"))
-                for name, _, ok in APTS:
-                    if ok(n):
-                        try:
-                            d = dt.date(int(r["dealYear"]), int(r["dealMonth"]), int(r["dealDay"]))
-                            deals[name].append({
-                                "date": d.isoformat(),
-                                "area": round(float(r.get("excluUseAr") or 0), 2),
-                                "floor": r.get("floor", ""),
-                                "amount": int(r["dealAmount"].replace(",", "")),
-                                "gbn": r.get("dealingGbn", ""),
-                            })
-                        except (KeyError, ValueError):
-                            pass
-                        break
+                add(r, "")
+            if silv_ok:
+                try:
+                    for r in fetch(key, lawd, ym, API_SILV):
+                        g = (r.get("ownershipGbn") or "").strip()
+                        add(r, "입주권" if g.startswith("입") else "분양권")
+                except Exception as e:  # 분양권 자료가 안 되면 매매만으로 진행
+                    print("분양권 자료 건너뜀:", e)
+                    silv_ok = False
     total = sum(len(v) for v in deals.values())
     if not total:
         print("가져온 거래 없음 — 바꾸지 않음")
@@ -134,14 +153,14 @@ def main():
 
 KEYS = {"complex-skview.html": "skview", "complex-hillstate.html": "hillstate",
         "complex-ipark-xi.html": "ipark-xi", "complex-palucid.html": "palucid"}
-EMPTY = "최근 매매 신고가 없습니다. 분양권 거래는 이 자료에 들어 있지 않습니다."
+EMPTY = "최근 신고된 매매·분양권 거래가 없습니다."
 
 
 def mini(v, rows, key):
     """시세 카드 아래에 붙는 「최근 실거래」 몇 줄."""
     if v:
         li = "".join(f'<li><span class="num">{x["date"][2:].replace("-", ".")}</span>'
-                     f'<span class="num">{int(x["area"])}㎡ {x["floor"]}층</span><b class="num">{won(x["amount"])}</b></li>'
+                     f'<span class="num">{int(x["area"])}㎡ {x["floor"]}층</span><b class="num">{won(x["amount"])}{tag(x)}</b></li>'
                      for x in v[:rows])
     else:
         li = f'<li class="none">{EMPTY}</li>'
@@ -188,7 +207,7 @@ def page_html(deals, stamp):
         key = KEYS[page]
         v = deals.get(name, [])
         out.append(f'<section class="rdp-apt" id="{key}"><div class="rdp-head"><h2><a href="{page}">{name}</a></h2>'
-                   f'<span class="mk-cnt num">최근 {MONTHS}개월 매매 <em class="s">{len(v)}건</em></span></div>')
+                   f'<span class="mk-cnt num">최근 {MONTHS}개월 <em class="s">{len(v)}건</em></span></div>')
         if not v:
             out.append(f'<p class="rdp-none">{EMPTY}</p></section>')
             continue
@@ -200,17 +219,17 @@ def page_html(deals, stamp):
             g = groups[ar]
             hi = max(g, key=lambda x: x["amount"]); lo = min(g, key=lambda x: x["amount"]); last = g[0]
             rows.append(f'<tr><td>{ar}㎡</td><td class="num">{len(g)}건</td>'
-                        f'<td class="num"><b class="s">{won(last["amount"])}</b><small>{last["date"][2:].replace("-", ".")} · {last["floor"]}층</small></td>'
+                        f'<td class="num"><b class="s">{won(last["amount"])}</b>{tag(last)}<small>{last["date"][2:].replace("-", ".")} · {last["floor"]}층</small></td>'
                         f'<td class="num">{won(hi["amount"])}<small>{hi["date"][2:].replace("-", ".")} · {hi["floor"]}층</small></td>'
                         f'<td class="num">{won(lo["amount"])}<small>{lo["date"][2:].replace("-", ".")} · {lo["floor"]}층</small></td></tr>')
         out.append('<div class="mk-scroll"><table class="mk-t rdp-sum"><thead><tr><th>전용</th><th>거래</th><th>가장 최근</th>'
                    '<th>최고</th><th>최저</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
         lst = "".join(f'<tr><td class="num">{x["date"][2:].replace("-", ".")}</td><td class="num">{x["area"]:g}㎡</td>'
-                      f'<td class="num">{x["floor"]}층</td><td class="s num">{won(x["amount"])}</td></tr>' for x in v)
+                      f'<td class="num">{x["floor"]}층</td><td class="s num">{won(x["amount"])}{tag(x)}</td></tr>' for x in v)
         out.append('<h3 class="rdp-sub">거래 내역 (최근순)</h3><div class="mk-scroll rdp-list"><table class="mk-t"><thead><tr>'
                    '<th>계약일</th><th>전용</th><th>층</th><th>거래금액</th></tr></thead><tbody>' + lst + '</tbody></table></div></section>')
     jump = "".join(f'<a href="#{KEYS[p]}">{n}</a>' for n, p, _ in APTS)
-    return (f'<!--rdp:start--><p class="small muted num" style="margin:0">{stamp} 기준 · 최근 {MONTHS}개월 매매 · 해제된 거래 제외</p>'
+    return (f'<!--rdp:start--><p class="small muted num" style="margin:0">{stamp} 기준 · 최근 {MONTHS}개월 매매·분양권 전매 · 해제된 거래 제외</p>'
             f'<p class="rdp-jump">{jump}</p>' + "".join(out) + '<!--rdp:end-->')
 
 
@@ -234,8 +253,8 @@ def put_hero(path, deals, day, area=84):
             if m and (nxt < 0 or m.start() < nxt):
                 ask = m.group(1)
         d = next((x for x in deals.get(name, []) if int(x["area"]) == area), None)
-        deal = (f'<span class="deal">{won(d["amount"])}</span><small>{d["date"][5:].replace("-", ".")} 계약 · {d["floor"]}층</small>'
-                if d else '<span class="deal">-</span><small>최근 매매 신고 없음</small>')
+        deal = (f'<span class="deal">{won(d["amount"])}</span>{tag(d)}<small>{d["date"][5:].replace("-", ".")} 계약 · {d["floor"]}층</small>'
+                if d else '<span class="deal">-</span><small>최근 신고 없음</small>')
         rows.append(f'<tr><td>{SHORT[page]}</td><td><span class="ask">{ask}</span><small>광고 호가</small></td><td>{deal}</td></tr>')
     m2 = re.search(r'<span class="small muted num">([^<]*) 기준</span>', h[a:]) if a >= 0 else None
     ask_day = m2.group(1) if m2 else ""
