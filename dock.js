@@ -18,9 +18,11 @@
     '#mc-dock .rp{color:#1f2a3d}' +
     '#mc-dock .home i{background:#fff5f4;color:#b5151b;border:1.5px solid #f3b9b4}' +
     '#mc-dock .call{color:#b5151b}' +
+    '#mc-dock a.home{font-size:9.5px;font-weight:600;color:#8a8a90;padding:4px 0}#mc-dock a.home i{width:24px;height:24px;border-radius:8px}#mc-dock a.home svg{width:13px;height:13px}' +
     '.contact-bar{display:none!important}' +
     '@media (max-width:900px){#mc-dock{left:0;right:0;bottom:0;flex-direction:row;justify-content:space-around;gap:0;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:16px 16px 0 0;border-width:1px 0 0}' +
     '#mc-dock a{width:auto;flex:1 1 0;padding:4px 0}#mc-dock i{width:32px;height:32px}' +
+    '#mc-dock a.home{flex:.7 1 0}#mc-dock a.home i{width:24px;height:24px}' +
     'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}}' +
     '.site-header .nav a[href$="report/"]{background:#e8451c;color:#fff!important;border-radius:999px;font-weight:800}' +
         '@media print{#mc-dock{display:none}}';
