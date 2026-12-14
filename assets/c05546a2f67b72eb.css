@@ -42,3 +42,4 @@ body{padding-left:248px}
 .pc-top-ph img{width:100%;height:118px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 }
 .rdp-sum th,.rdp-sum td{white-space:nowrap}
+.rdp-apt .mk-t.rdp-sum th,.rdp-apt .mk-t.rdp-sum td,.rdp-apt .mk-t.rdp-sum td:last-child{white-space:nowrap}
