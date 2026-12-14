@@ -43,3 +43,13 @@ body{padding-left:248px}
 }
 .rdp-sum th,.rdp-sum td{white-space:nowrap}
 .rdp-apt .mk-t.rdp-sum th,.rdp-apt .mk-t.rdp-sum td,.rdp-apt .mk-t.rdp-sum td:last-child{white-space:nowrap}
+@media (min-width:1200px){
+.site-header .brand-name{word-break:keep-all;font-size:18px;line-height:1.25}
+.site-header .wrap{gap:12px;padding:18px 14px}
+}
+/* 세로가 짧은 PC 화면: 메뉴 간격을 줄여 한 화면에 다 보이게 */
+@media (min-width:1200px) and (max-height:860px){
+.site-header .nav a,.site-header .zb-consult>summary{font-size:16.5px;padding:8px 14px}
+.site-header .header-call b{font-size:19px}
+.pc-top{padding:14px 28px}.pc-top-txt b{font-size:28px}.pc-top-ph img{height:92px}
+}
