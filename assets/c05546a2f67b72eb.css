@@ -10,3 +10,35 @@ body{padding-left:248px}
 .site-header .zb-consult-menu{position:static;box-shadow:none;border:0;padding:6px 0 0 8px;min-width:0}
 .site-header .header-call{display:block;text-align:left;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
 }
+
+/* 시세 카드 안 「최근 실거래」 */
+.mk-rd{border-top:1px dashed var(--line);padding:10px 14px 12px;background:#fffdfc}
+.mk-rd-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+.mk-rd-h b{color:var(--ink)}
+.mk-rd-h a{color:var(--brand-deep,var(--brand));text-decoration:none;font-weight:600;font-size:12.5px;white-space:nowrap}
+.mk-rd ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.mk-rd li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;font-size:13px;color:var(--ink-2)}
+.mk-rd li b{color:var(--sale);font-weight:700}
+.mk-rd li.none{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+/* 실거래가 페이지 */
+.rdp-jump{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.rdp-jump a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:600;background:var(--bg)}
+.rdp-apt{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--bg);display:grid;gap:12px;scroll-margin-top:90px}
+.rdp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rdp-head h2{margin:0;font-size:20px}.rdp-head h2 a{color:inherit;text-decoration:none}
+.rdp-sum td small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.rdp-sub{margin:4px 0 0;font-size:15px}
+.rdp-list{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.rdp-none{margin:0;color:var(--muted)}
+/* PC 전용 상단 띠 (청담 이름 + 사진) */
+.pc-top{display:none}
+@media (min-width:1200px){
+.pc-top{display:flex;align-items:center;gap:28px;padding:22px 32px;background:linear-gradient(120deg,#E8451C 0%,#c42a12 100%);color:#fff}
+.pc-top-txt{flex:none}
+.pc-top-txt b{display:block;font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.pc-top-txt span{display:block;margin-top:6px;font-size:15px;opacity:.92}
+.pc-top-txt a{display:inline-block;margin-top:10px;color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+.pc-top-ph{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-width:0}
+.pc-top-ph img{width:100%;height:118px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+}
+.rdp-sum th,.rdp-sum td{white-space:nowrap}

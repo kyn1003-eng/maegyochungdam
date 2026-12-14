@@ -113,6 +113,9 @@ def main():
         s = s[:g0] + grid + note + s[n1:]
         if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
     print(label, tot, changed)
+    # 카드를 새로 만들면 카드 안의 「최근 실거래」가 빠지므로 저장된 실거래 자료로 다시 넣는다
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'realdeal.py')], env={k: v for k, v in os.environ.items() if k != 'MOLIT_KEY'})
 
 if __name__ == '__main__':
     main()

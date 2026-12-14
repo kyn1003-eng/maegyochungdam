@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""국토교통부 아파트 매매 실거래가(공공데이터포털) → market.html 「신고된 실거래가」 칸.
+"""국토교통부 아파트 매매 실거래가(공공데이터포털) → 홈·시세정보 카드의 「최근 실거래」, realdeal.html 페이지.
 
 GitHub Actions에서 매일 실행한다. 인증키는 저장소 비밀값 MOLIT_KEY에서 읽는다.
 키가 없거나 응답이 비면 아무것도 바꾸지 않는다.
@@ -132,67 +132,98 @@ def main():
     return 0
 
 
-def cards_html(deals, rows):
-    cards = []
-    for name, page, _ in APTS:
-        v = deals.get(name, [])
-        if v:
-            body = "".join(
-                f'<tr><td class="num">{x["date"][2:].replace("-", ".")}</td>'
-                f'<td class="num">{x["area"]:g}㎡</td><td class="num">{x["floor"]}층</td>'
-                f'<td class="s num">{won(x["amount"])}</td></tr>' for x in v[:rows])
-        else:
-            body = '<tr><td colspan="4" class="muted">최근 매매 신고가 없습니다. 분양권 거래는 이 자료에 들어 있지 않습니다.</td></tr>'
-        cards.append(
-            f'<div class="mk-card"><div class="mk-head"><b><a href="{page}">{name}</a></b>'
-            f'<span class="mk-cnt num">최근 {MONTHS}개월 <em class="s">{len(v)}건</em></span></div>'
-            f'<div class="mk-scroll"><table class="mk-t"><thead><tr><th>계약일</th><th>전용</th>'
-            f'<th>층</th><th>거래금액</th></tr></thead><tbody>{body}</tbody></table></div></div>')
-    return '<div class="mk-grid">' + "".join(cards) + '</div>'
+KEYS = {"complex-skview.html": "skview", "complex-hillstate.html": "hillstate",
+        "complex-ipark-xi.html": "ipark-xi", "complex-palucid.html": "palucid"}
+EMPTY = "최근 매매 신고가 없습니다. 분양권 거래는 이 자료에 들어 있지 않습니다."
 
 
-def put(path, block, insert):
-    h = open(path, encoding="utf-8").read()
-    if "<!--rd:start-->" in h:
-        h2 = re.sub(r"<!--rd:start-->.*?<!--rd:end-->", lambda m: block, h, count=1, flags=re.S)
+def mini(v, rows, key):
+    """시세 카드 아래에 붙는 「최근 실거래」 몇 줄."""
+    if v:
+        li = "".join(f'<li><span class="num">{x["date"][2:].replace("-", ".")}</span>'
+                     f'<span class="num">{int(x["area"])}㎡ {x["floor"]}층</span><b class="num">{won(x["amount"])}</b></li>'
+                     for x in v[:rows])
     else:
-        h2 = insert(h, block)
-        if h2 is None:
-            print(path, "에서 넣을 자리를 찾지 못함")
-            return
+        li = f'<li class="none">{EMPTY}</li>'
+    return (f'<div class="mk-rd"><div class="mk-rd-h"><b>최근 실거래</b>'
+            f'<a href="realdeal.html#{key}">실거래가 전체 →</a></div><ul>{li}</ul></div>')
+
+
+def put_cards(path, deals, rows):
+    """index/home/market의 단지별 시세 카드 안(표 아래)에 최근 실거래를 넣는다."""
+    h = open(path, encoding="utf-8").read()
+    a = h.find('id="market-wide"')
+    if a < 0:
+        return
+    for name, page, _ in APTS:
+        key = KEYS[page]
+        blk = f'<!--rdc:{key}-->{mini(deals.get(name, []), rows, key)}<!--/rdc-->'
+        e = h.find('</section>', a)
+        c = h.find(f'<b><a href="{page}">', a)
+        if c < 0 or c > e:
+            continue
+        m = re.compile(r'<!--rdc:%s-->.*?<!--/rdc-->' % re.escape(key), re.S).search(h, c)
+        if m and m.start() < e:
+            h = h[:m.start()] + blk + h[m.end():]
+        else:
+            t = h.find('</table></div>', c) + len('</table></div>')
+            h = h[:t] + blk + h[t:]
+    open(path, "w", encoding="utf-8").write(h)
+
+
+def put(path, block, marker="rd"):
+    h = open(path, encoding="utf-8").read()
+    pat = r"<!--%s:start-->.*?<!--%s:end-->" % (marker, marker)
+    if not re.search(pat, h, re.S):
+        print(path, "에 표시 자리가 없음")
+        return
+    h2 = re.sub(pat, lambda m: block, h, count=1, flags=re.S)
     if h2 != h:
         open(path, "w", encoding="utf-8").write(h2)
 
 
+def page_html(deals, stamp):
+    out = []
+    for name, page, _ in APTS:
+        key = KEYS[page]
+        v = deals.get(name, [])
+        out.append(f'<section class="rdp-apt" id="{key}"><div class="rdp-head"><h2><a href="{page}">{name}</a></h2>'
+                   f'<span class="mk-cnt num">최근 {MONTHS}개월 매매 <em class="s">{len(v)}건</em></span></div>')
+        if not v:
+            out.append(f'<p class="rdp-none">{EMPTY}</p></section>')
+            continue
+        groups = {}
+        for x in v:
+            groups.setdefault(int(x["area"]), []).append(x)
+        rows = []
+        for ar in sorted(groups):
+            g = groups[ar]
+            hi = max(g, key=lambda x: x["amount"]); lo = min(g, key=lambda x: x["amount"]); last = g[0]
+            rows.append(f'<tr><td>{ar}㎡</td><td class="num">{len(g)}건</td>'
+                        f'<td class="num"><b class="s">{won(last["amount"])}</b><small>{last["date"][2:].replace("-", ".")} · {last["floor"]}층</small></td>'
+                        f'<td class="num">{won(hi["amount"])}<small>{hi["date"][2:].replace("-", ".")} · {hi["floor"]}층</small></td>'
+                        f'<td class="num">{won(lo["amount"])}<small>{lo["date"][2:].replace("-", ".")} · {lo["floor"]}층</small></td></tr>')
+        out.append('<div class="mk-scroll"><table class="mk-t rdp-sum"><thead><tr><th>전용</th><th>거래</th><th>가장 최근</th>'
+                   '<th>최고</th><th>최저</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
+        lst = "".join(f'<tr><td class="num">{x["date"][2:].replace("-", ".")}</td><td class="num">{x["area"]:g}㎡</td>'
+                      f'<td class="num">{x["floor"]}층</td><td class="s num">{won(x["amount"])}</td></tr>' for x in v)
+        out.append('<h3 class="rdp-sub">거래 내역 (최근순)</h3><div class="mk-scroll rdp-list"><table class="mk-t"><thead><tr>'
+                   '<th>계약일</th><th>전용</th><th>층</th><th>거래금액</th></tr></thead><tbody>' + lst + '</tbody></table></div></section>')
+    jump = "".join(f'<a href="#{KEYS[p]}">{n}</a>' for n, p, _ in APTS)
+    return (f'<!--rdp:start--><p class="small muted num" style="margin:0">{stamp} 기준 · 최근 {MONTHS}개월 매매 · 해제된 거래 제외</p>'
+            f'<p class="rdp-jump">{jump}</p>' + "".join(out) + '<!--rdp:end-->')
+
+
 def render(deals, day):
     stamp = f"{day.year}년 {day.month}월 {day.day}일"
-    lag = "실거래 신고는 계약 후 30일 안에 하므로 최근 계약은 늦게 올라올 수 있습니다."
-
-    market = (f'<!--rd:start--><p class="small muted" style="margin-top:0">국토교통부가 공개하는 아파트 매매 실거래 신고 자료를 '
-              f'매일 받아 정리합니다. <span class="num">{stamp} 기준</span>, 최근 {MONTHS}개월 매매 거래이며 해제된 거래는 뺐습니다. '
-              f'{lag}</p>{cards_html(deals, PER_CARD)}<!--rd:end-->')
-
-    def ins_market(h, block):
-        m = re.search(r'(<h2[^>]*>신고된 실거래가</h2>)<p class="small muted"[^>]*>.*?</p>'
-                      r'<div class="empty"><b>등록된 실거래 자료가 없습니다</b></div>', h, re.S)
-        return None if not m else h[:m.start()] + m.group(1) + block + h[m.end():]
-    put(os.path.join(ROOT, "market.html"), market, ins_market)
-
-    home = (f'<!--rd:start--><div class="section-head"><div><span class="eyebrow">국토교통부 실거래 신고</span>'
-            f'<h2>단지별 최근 실거래가</h2><span class="small muted num">{stamp} 기준</span></div>'
-            f'<a class="more" href="market.html">실거래가 더 보기 →</a></div>{cards_html(deals, HOME_ROWS)}'
-            f'<p class="mk-note">국토교통부가 공개하는 아파트 매매 실거래 신고 자료를 매일 받아 정리합니다. '
-            f'최근 {MONTHS}개월 매매 거래 중 최근 {HOME_ROWS}건이며 해제된 거래는 뺐습니다. {lag}</p><!--rd:end-->')
-
-    def ins_home(h, block):
-        k = h.find('id="market-wide"')
-        e = h.find('</section>', k)
-        if k < 0 or e < 0:
-            return None
-        e += len('</section>')
-        return h[:e] + '<section class="section" id="realdeal"><div class="wrap">' + block + '</div></section>' + h[e:]
     for f in ("index.html", "home.html"):
-        put(os.path.join(ROOT, f), home, ins_home)
+        put_cards(os.path.join(ROOT, f), deals, 3)
+    put_cards(os.path.join(ROOT, "market.html"), deals, 5)
+    put(os.path.join(ROOT, "market.html"),
+        f'<!--rd:start--><p class="small muted" style="margin-top:0">위 시세표 카드마다 국토교통부에 신고된 최근 실거래를 함께 적었습니다 '
+        f'(<span class="num">{stamp} 기준</span>). 평형별 최고·최저 거래가와 최근 {MONTHS}개월 거래 내역 전체는 실거래가 페이지에서 볼 수 있습니다.</p>'
+        f'<p><a class="btn" href="realdeal.html">매교역 아파트 실거래가 전체 보기</a></p><!--rd:end-->')
+    put(os.path.join(ROOT, "realdeal.html"), page_html(deals, stamp), "rdp")
 
 
 if __name__ == "__main__":
