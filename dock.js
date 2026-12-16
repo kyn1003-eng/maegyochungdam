@@ -78,46 +78,37 @@
   if (framed && smsA) { smsA.href = 'https://maegyochungdam.com/call.html?sms'; smsA.target = '_blank'; smsA.rel = 'noopener'; }
 })();
 
-/* 방문 분석 + 문의 버튼 클릭 측정
-   GA_ID에 구글 애널리틱스 측정 ID(G-로 시작)를 넣으면 켜집니다. 비어 있으면 아무것도 하지 않습니다. */
+/* 문의 버튼 클릭 측정 (구글 애널리틱스)
+   측정 ID는 각 페이지 <head>에 있고, 여기서는 이벤트만 보냅니다.
+   이름·연락처·작성 내용은 보내지 않습니다. */
 (function () {
-  var GA_ID = '';
-  if (!GA_ID || window.__mcGA) return;
+  if (window.__mcGA || typeof window.gtag !== 'function') return;
   window.__mcGA = true;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
-  gtag('js', new Date());
-  gtag('config', GA_ID);
 
-  function kind(href) {
-    if (/^tel:/i.test(href)) return '전화';
-    if (/^sms:/i.test(href)) return '문자';
-    if (/open\.kakao\.com/i.test(href)) return '카톡';
-    if (/talk\.naver\.com/i.test(href)) return '톡톡';
-    if (/blog\.naver\.com/i.test(href)) return '블로그';
-    if (/youtube\.com|youtu\.be/i.test(href)) return '유튜브';
-    if (/map\.kakao\.com|naver\.me|map\.naver\.com/i.test(href)) return '지도';
+  function eventName(href) {
+    if (/^tel:/i.test(href)) return 'call_click';
+    if (/^sms:/i.test(href)) return 'sms_click';
+    if (/(^|\/)call\.html\?sms/i.test(href)) return 'sms_click';
+    if (/(^|\/)call\.html/i.test(href)) return 'call_click';
+    if (/(pf|open)\.kakao\.com/i.test(href)) return 'kakao_click';
+    if (/talk\.naver\.com/i.test(href)) return 'talk_click';
+    if (/(^|\/)book\.html/i.test(href)) return 'book_click';
     return '';
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
-    var k = kind(a.getAttribute('href'));
-    if (!k) return;
-    var main = (k === '전화' || k === '문자' || k === '카톡' || k === '톡톡');
-    gtag('event', main ? 'contact_click' : 'outbound_click', {
-      contact_type: k,
-      page_path: location.pathname,
-      transport_type: 'beacon'
-    });
+    var name = a && eventName(a.getAttribute('href'));
+    if (name) window.gtag('event', name);
   }, true);
-  document.addEventListener('submit', function (e) {
-    if (e.target && e.target.id === 'zb-sell-form') {
-      gtag('event', 'sell_request', { page_path: location.pathname, transport_type: 'beacon' });
-    }
-  }, true);
+
+  /* 양식: 휴대폰 번호 확인까지 통과해 안내 상자가 나타났을 때만 1건으로 셉니다. */
+  function formDone(n) {
+    if (n.nodeType !== 1) return;
+    if (n.matches('.cf-done')) window.gtag('event', 'contact_request');
+    else if (n.matches('#zb-tour-result > .zb-done')) window.gtag('event', 'tour_request');
+    else if (n.matches('#zb-sell-result > .zb-done')) window.gtag('event', 'sell_request');
+  }
+  new MutationObserver(function (list) {
+    list.forEach(function (m) { m.addedNodes.forEach(formDone); });
+  }).observe(document.body, { childList: true, subtree: true });
 })();
