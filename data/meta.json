@@ -1,19 +1,37 @@
 {
-  "_settings": {
-    "excludeKeys": [
-      "palucid"
-    ],
-    "minWolse": 2
-  },
-  "51139880": {
-    "hidden": true
-  },
-  "51217148": {
-    "o": {
-      "price": 66500
-    }
-  },
-  "51394436": {
-    "hidden": true
+ "_settings": {
+  "excludeKeys": [
+   "palucid"
+  ],
+  "minWolse": 2
+ },
+ "51139880": {
+  "hidden": true
+ },
+ "51217148": {
+  "o": {
+   "price": 66500
   }
+ },
+ "51394436": {
+  "hidden": true
+ },
+ "51665306": {
+  "featured": true,
+  "featuredOrder": 1
+ },
+ "51438897": {
+  "featured": true,
+  "featuredOrder": 2,
+  "o": {
+   "movein": "2027년 2월 24일",
+   "features": [
+    "전용 73.94㎡ (공급 100.61㎡, 30평형)",
+    "방 3개 · 욕실 2개",
+    "거실 남동향",
+    "관리비 월 평균 약 29만원",
+    "입주 2027년 2월 24일"
+   ]
+  }
+ }
 }
