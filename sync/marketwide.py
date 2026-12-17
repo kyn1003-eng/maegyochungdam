@@ -8,6 +8,7 @@
 - 전세: 최저~최고(1건이면 "○억 (1건)"). 월세: 보증금 범위 · 월세 범위(보증금 2억 미만 일반 월세가 있으면 그것만, 반전세만 있으면 반전세).
 - index.html, home.html, market.html의 기준일·표·안내 문구만 바꾸고 나머지는 건드리지 않는다.
 날짜를 주지 않으면 엑셀 「수집 정보」의 수집일시 날짜를 쓴다.
+- 엑셀에 「어제 대비 증감」 시트가 있으면 단지 카드의 건수 옆에 전날 대비 증감(▲빨강·▼파랑)을 붙이고, 안내 문구에 전체 증감을 적는다.
 """
 import sys, re, os, datetime
 import openpyxl
@@ -49,6 +50,20 @@ def main():
             if r[0] == '수집일시': day = str(r[1])[:10]
     d = datetime.date.fromisoformat(day)
     label = '%d년 %d월 %d일' % (d.year, d.month, d.day)
+    delta, dprev = {}, None
+    if '어제 대비 증감' in wb.sheetnames:
+        dr = list(wb['어제 대비 증감'].iter_rows(values_only=True))
+        if dr and len(dr[0]) > 3 and dr[0][3]: dprev = str(dr[0][3])[:10]
+        for r in dr[1:]:
+            if not r or r[0] is None: continue
+            if r[0] == '전체' and r[5] is not None: delta[('전체', '합계')] = int(str(r[5]).replace('+', ''))
+            elif r[1] and r[2] and r[5] is not None:
+                try: delta[(r[1], r[2])] = int(str(r[5]).replace('+', ''))
+                except ValueError: pass
+    def dl(name, k):
+        v = delta.get((name, k))
+        if not v: return ''
+        return '<i class="dl %s">%s%d</i>' % ('up' if v > 0 else 'dn', '▲' if v > 0 else '▼', abs(v))
     ws = wb['전체 매물목록']
     rows = list(ws.iter_rows(values_only=True))
     h = {k: i for i, k in enumerate(rows[0])}
@@ -97,8 +112,16 @@ def main():
             else: wtd = '<td class="num">-</td>'
             if sale == '-' and jeon == '-' and not w: continue
             trs.append('<tr><td>%d㎡</td><td class="s num">%s</td><td class="num">%s</td>%s</tr>' % (b, sale, jeon, wtd))
-        cards.append('<div class="mk-card"><div class="mk-head"><b><a href="complex-%s.html">%s</a></b><span class="mk-cnt num"><em class="s">매매 %d</em> · <em class="j">전세 %d</em> · <em class="w">월세 %d</em>건</span></div><div class="mk-scroll"><table class="mk-t"><thead><tr><th>전용</th><th>매매(최다)</th><th>전세</th><th>월세</th></tr></thead><tbody>%s</tbody></table></div></div>' % (slug, disp, cnt['매매'], cnt['전세'], cnt['월세'], ''.join(trs)))
+        cards.append('<div class="mk-card"><div class="mk-head"><b><a href="complex-%s.html">%s</a></b><span class="mk-cnt num"><em class="s">매매 %d</em>%s · <em class="j">전세 %d</em>%s · <em class="w">월세 %d</em>%s건</span></div><div class="mk-scroll"><table class="mk-t"><thead><tr><th>전용</th><th>매매(최다)</th><th>전세</th><th>월세</th></tr></thead><tbody>%s</tbody></table></div></div>' % (slug, disp, cnt['매매'], dl(name, '매매'), cnt['전세'], dl(name, '전세'), cnt['월세'], dl(name, '월세'), ''.join(trs)))
     grid = '<div class="mk-grid">' + ''.join(cards) + '</div>'
+    if delta:
+        tsum = {k: sum(v for (n, t), v in delta.items() if t == k and n != '전체') for k in tot}
+        sg = lambda v: ('+%d' % v) if v > 0 else ('%d' % v if v else '0')
+        pd = ''
+        if dprev:
+            p0 = datetime.date.fromisoformat(dprev); pd = '%d월 %d일' % (p0.month, p0.day)
+        grid = ('<p class="mk-delta small">%s 대비 매물 증감: 매매 %s · 전세 %s · 월세 %s건 (건수 옆 ▲는 늘어난 수, ▼는 줄어든 수)</p>'
+                % (pd or '전날', sg(tsum['매매']), sg(tsum['전세']), sg(tsum['월세']))) + grid
     note = ('<p class="mk-note">%s 네이버부동산에 올라온 매교역 4개 단지 광고 호가를 정리한 시세 참고 자료입니다(매매 %d건·전세 %d건·월세 %d건). '
             '같은 세대가 여러 번 올라온 광고는 1건으로 셌고, 임대동은 뺐습니다. 매매는 5천만 원 단위로 나눴을 때 매물이 가장 많은 구간이며, '
             '“범위”는 매물이 적어 최저~최고를 적은 것입니다. 월세는 보증금 2억 미만 일반 월세를 먼저 적었습니다. 실거래가가 아니며 개별 매물 안내가 아닙니다. 같은 평형도 동·층·향·입주 조건에 따라 가격이 다릅니다.</p>') % (label, tot['매매'], tot['전세'], tot['월세'])
@@ -109,7 +132,11 @@ def main():
         a = s.find('<h2>단지별 매매·전세·월세 시세</h2>')
         if a < 0: continue
         s = s[:a] + re.sub(r'(<span class="small muted num">)[^<]*기준(</span>)', r'\g<1>%s 기준\2' % label, s[a:], count=1)
-        g0 = s.find('<div class="mk-grid">', a); n0 = s.find('<p class="mk-note">', g0); n1 = s.find('</p>', n0) + 4
+        if '.mk-cnt .dl{' not in s:
+            s = s.replace('.mk-cnt .s{color:var(--sale)}', '.mk-cnt .s{color:var(--sale)}.mk-cnt .dl{font-style:normal;font-size:11px;font-weight:700;margin-left:2px}.mk-cnt .dl.up{color:#d93025}.mk-cnt .dl.dn{color:#1a73e8}.mk-delta{margin:0 0 10px;color:var(--muted)}', 1)
+        g0 = s.find('<p class="mk-delta', a)
+        if g0 < 0 or g0 > s.find('<div class="mk-grid">', a): g0 = s.find('<div class="mk-grid">', a)
+        n0 = s.find('<p class="mk-note">', g0); n1 = s.find('</p>', n0) + 4
         s = s[:g0] + grid + note + s[n1:]
         if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
     print(label, tot, changed)
