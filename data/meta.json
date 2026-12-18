@@ -1,10 +1,4 @@
 {
- "_settings": {
-  "excludeKeys": [
-   "palucid"
-  ],
-  "minWolse": 2
- },
  "51139880": {
   "hidden": true
  },
@@ -16,9 +10,10 @@
  "51394436": {
   "hidden": true
  },
- "51665306": {
-  "featured": true,
-  "featuredOrder": 1
+ "51412331": {
+  "o": {
+   "price": 110000
+  }
  },
  "51438897": {
   "featured": true,
@@ -33,5 +28,15 @@
     "입주 2027년 2월 24일"
    ]
   }
+ },
+ "51665306": {
+  "featured": true,
+  "featuredOrder": 1
+ },
+ "_settings": {
+  "excludeKeys": [
+   "palucid"
+  ],
+  "minWolse": 2
  }
 }
