@@ -23,7 +23,7 @@ def body_text(no):
     i = h.find('se-main-container')
     if i < 0: i = h.find('post_ct')
     if i < 0: return ''
-    s = h[i:]
+    s = h[h.find('>', i) + 1:]
     for end in ('post_footer_contents', 'class="post_footer', 'id="post_footer', 'class="wrap_postdata'):
         j = s.find(end)
         if j > 0: s = s[:j]; break
