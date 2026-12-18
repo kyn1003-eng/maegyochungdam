@@ -18,7 +18,7 @@
   function today() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
   function itemId() { var h = (location.hash || '').replace('#', ''); var q = new URLSearchParams(location.search).get('id'); return (q || h || '').trim(); }
 
-  var bar, msg, btn, state = { hidden: null };
+  var bar, msg, btn, ebtn, form, state = { hidden: null };
   function setMsg(t) { msg.textContent = t; }
   function paint() {
     if (state.hidden === null) { btn.disabled = true; btn.textContent = '확인 중…'; return; }
@@ -58,17 +58,92 @@
   }
   function confirmBox(hide) { return window.confirm(hide ? '이 매물을 홈페이지에서 내릴까요?\n(거래 완료·광고 종료 등. 나중에 다시 올릴 수 있습니다)' : '이 매물을 홈페이지에 다시 올릴까요?'); }
 
+  function won(v) { v = +v || 0; var e = Math.floor(v / 10000), r = v % 10000; return e ? e + '억' + (r ? ' ' + r.toLocaleString('ko-KR') : '') : r.toLocaleString('ko-KR'); }
+  async function openEdit() {
+    var id = itemId(); if (!id) return;
+    if (form) { form.remove(); form = null; return; }
+    form = document.createElement('div');
+    form.setAttribute('style', 'margin:8px 16px 0;max-width:760px;border:2px solid #E8451C;border-radius:14px;padding:14px;display:grid;gap:10px;background:#fff8f5;font-family:inherit');
+    form.textContent = '불러오는 중…';
+    form.style.flexBasis = '100%'; form.style.margin = '4px 0 0'; bar.appendChild(form);
+    var it, meta, sha;
+    try {
+      var z = await (await fetch('data/zb.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      it = (z.items || []).filter(function (x) { return String(x.id) === id; })[0];
+      var j = await gh('data/meta.json?ref=main'); sha = j.sha; meta = JSON.parse(b64ToText(j.content) || '{}');
+    } catch (e) { form.textContent = '매물 정보를 불러오지 못했습니다.'; return; }
+    if (!it) { form.textContent = '이 매물은 지금 직방 목록에 없어 수정할 수 없습니다.'; return; }
+    var m = meta[id] || {}, o = m.o || {};
+    var cur = function (k) { return o[k] != null && o[k] !== '' ? o[k] : it[k]; };
+    form.innerHTML = '';
+    var title = document.createElement('b'); title.textContent = '매물 수정 · ' + it.apt + ' ' + it.dong + ' ' + it.deal; title.style.fontSize = '15px'; form.appendChild(title);
+    var fields = {};
+    function row(label, key, val, type, hint) {
+      var w = document.createElement('label'); w.setAttribute('style', 'display:grid;gap:4px;font-size:13.5px;font-weight:700;color:#333');
+      w.appendChild(document.createTextNode(label));
+      var inp = type === 'area' ? document.createElement('textarea') : document.createElement('input');
+      if (type === 'num') { inp.type = 'number'; inp.inputMode = 'numeric'; }
+      if (type === 'area') inp.rows = 7;
+      inp.value = val == null ? '' : val;
+      inp.setAttribute('style', 'font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid #ddd;border-radius:10px;width:100%;box-sizing:border-box;background:#fff');
+      w.appendChild(inp);
+      if (hint) { var s = document.createElement('span'); s.textContent = hint; s.setAttribute('style', 'font-weight:400;font-size:12.5px;color:#888'); w.appendChild(s); inp.oninput = function () { s.textContent = type === 'num' && inp.value ? won(inp.value) + '만원' : hint; }; if (type === 'num' && inp.value) s.textContent = won(inp.value) + '만원'; }
+      form.appendChild(w); fields[key] = inp;
+    }
+    if (it.deal === '매매') row('매매가 (만원)', 'price', cur('price'), 'num', '예: 85000 = 8억 5,000');
+    else row('보증금 (만원)', 'deposit', cur('deposit'), 'num', '예: 47000 = 4억 7,000');
+    if (it.deal === '월세') row('월세 (만원)', 'rent', cur('rent'), 'num', '예: 200');
+    row('층 표기', 'floor', cur('floor'), 'text', '예: 8층/15층, 중층/20층');
+    row('입주', 'movein', cur('movein'), 'text', '예: 즉시, 협의 2027년 3월');
+    row('카드 한 줄 소개', 'summary', cur('summary'), 'text', '');
+    var defDesc = [it.summary, ''].concat(it.features || []).join('\n');
+    row('매물 설명 (상세 화면)', 'desc', m.desc && m.desc.trim() ? m.desc : defDesc, 'area', '');
+    var act = document.createElement('div'); act.setAttribute('style', 'display:flex;gap:8px;justify-content:flex-end;align-items:center');
+    var note = document.createElement('span'); note.setAttribute('style', 'flex:1;font-size:13px;color:#555');
+    var cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '닫기';
+    cancel.setAttribute('style', 'border:1px solid #ccc;background:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer');
+    cancel.onclick = function () { form.remove(); form = null; };
+    var save = document.createElement('button'); save.type = 'button'; save.textContent = '저장';
+    save.setAttribute('style', 'border:0;background:#E8451C;color:#fff;border-radius:10px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer');
+    act.appendChild(note); act.appendChild(cancel); act.appendChild(save); form.appendChild(act);
+    save.onclick = async function () {
+      save.disabled = true; note.textContent = '저장하는 중…';
+      for (var tries = 0; tries < 2; tries++) {
+        try {
+          var j2 = await gh('data/meta.json?ref=main'); var mt = JSON.parse(b64ToText(j2.content) || '{}');
+          var mm = mt[id] || (mt[id] = {}), oo = mm.o || {};
+          ['price', 'deposit', 'rent', 'floor', 'movein', 'summary'].forEach(function (k) {
+            if (!fields[k]) return;
+            var v = fields[k].value.trim(), num = ['price', 'deposit', 'rent'].indexOf(k) >= 0;
+            if (num) v = v === '' ? '' : Math.round(+v);
+            if (v === '' || String(v) === String(it[k])) delete oo[k]; else oo[k] = v;
+          });
+          if (it.deal === '전세') { if (oo.deposit != null) oo.price = oo.deposit; else delete oo.price; }
+          if (Object.keys(oo).length) mm.o = oo; else delete mm.o;
+          var d = fields.desc.value.replace(/\s+$/, '');
+          if (!d || d === defDesc) delete mm.desc; else mm.desc = d;
+          if (!Object.keys(mm).length) delete mt[id];
+          await gh('data/meta.json', { method: 'PUT', body: { message: '매물 수정 ' + id, content: textToB64(JSON.stringify(mt, null, 2) + '\n'), sha: j2.sha, branch: 'main' } });
+          note.textContent = '저장했습니다. 1~2분 뒤 홈페이지에 반영됩니다.'; save.disabled = false; return;
+        } catch (e) { if (e.status !== 409 || tries) { note.textContent = '저장하지 못했습니다(' + (e.status || e.message) + ').'; save.disabled = false; return; } }
+      }
+    };
+  }
+
   function mount() {
     if (!itemId()) return;
     if (!bar) {
       bar = document.createElement('div');
-      bar.setAttribute('style', 'margin:12px 16px 0;max-width:760px;background:#fff;border:2px solid #E8451C;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-family:inherit');
+      bar.setAttribute('style', 'margin:12px 16px 0;max-width:760px;background:#fff;border:2px solid #E8451C;border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-family:inherit');
       var tag = document.createElement('b'); tag.textContent = '대표님 전용'; tag.setAttribute('style', 'font-size:12px;color:#E8451C;white-space:nowrap');
-      msg = document.createElement('span'); msg.setAttribute('style', 'flex:1;font-size:13.5px;color:#333;line-height:1.4');
+      msg = document.createElement('span'); msg.setAttribute('style', 'flex:1 1 180px;min-width:160px;font-size:13.5px;color:#333;line-height:1.4');
       btn = document.createElement('button'); btn.type = 'button';
       btn.setAttribute('style', 'border:0;border-radius:10px;color:#fff;font-weight:800;font-size:15px;padding:11px 14px;white-space:nowrap;cursor:pointer');
       btn.onclick = toggle;
-      bar.appendChild(tag); bar.appendChild(msg); bar.appendChild(btn);
+      ebtn = document.createElement('button'); ebtn.type = 'button'; ebtn.textContent = '매물 수정';
+      ebtn.setAttribute('style', 'border:2px solid #E8451C;background:#fff;color:#E8451C;border-radius:10px;font-weight:800;font-size:15px;padding:9px 12px;white-space:nowrap;cursor:pointer');
+      ebtn.onclick = openEdit;
+      bar.appendChild(tag); bar.appendChild(msg); bar.appendChild(ebtn); bar.appendChild(btn);
     }
     place();
     load(itemId());
