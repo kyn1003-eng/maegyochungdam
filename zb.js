@@ -26,14 +26,15 @@
     var e = Math.floor(v / 10000), m = v % 10000;
     return e + '억' + (m ? ' ' + m.toLocaleString('ko-KR') : '');
   }
+  function wonUnit(v) { v = +v || 0; return won(v) + (v >= 10000 && v % 10000 === 0 ? '원' : '만원'); }
   function priceText(it) {
     if (it.deal === '월세') return won(it.deposit) + ' / ' + it.rent;
     if (it.deal === '전세') return won(it.deposit);
     return won(it.price);
   }
   function priceLong(it) {
-    if (it.deal === '월세') return '보증금 ' + won(it.deposit) + '만원 / 월 ' + it.rent + '만원';
-    return (it.deal === '전세' ? '전세 ' : '매매 ') + won(it.deal === '전세' ? it.deposit : it.price) + '만원';
+    if (it.deal === '월세') return '보증금 ' + wonUnit(it.deposit) + ' / 월 ' + it.rent + '만원';
+    return (it.deal === '전세' ? '전세 ' : '매매 ') + wonUnit(it.deal === '전세' ? it.deposit : it.price);
   }
   function meta(id) { return state.meta[id] || {}; }
   function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
