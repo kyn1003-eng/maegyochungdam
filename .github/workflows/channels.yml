@@ -4,7 +4,7 @@ on:
     - cron: '17 */3 * * *'
   workflow_dispatch:
   push:
-    paths: ['sync/channels.py', '.github/workflows/channels.yml']
+    paths: ['sync/channels.py', 'sync/blogposts.py', '.github/workflows/channels.yml']
 permissions:
   contents: write
 concurrency: channels
@@ -22,4 +22,21 @@ jobs:
             git commit -m "블로그·유튜브 최신 글 갱신"
             git pull --rebase -q origin main
             git push -q origin HEAD:main
+          fi
+      - name: 블로그 새 글 본문 저장 (blogposts 가지, 홈페이지에는 안 올라감)
+        run: |
+          git config user.name maegyochungdam-site
+          git config user.email site@maegyochungdam.com
+          if git ls-remote --exit-code --heads origin blogposts >/dev/null; then
+            git fetch -q origin blogposts
+            git worktree add -q -B blogposts /tmp/bp FETCH_HEAD
+          else
+            git worktree add -q --orphan -b blogposts /tmp/bp
+          fi
+          python3 sync/blogposts.py /tmp/bp
+          cd /tmp/bp
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -q -m "블로그 새 글 본문"
+            git push -q origin blogposts
           fi
