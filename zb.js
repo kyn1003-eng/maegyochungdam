@@ -398,7 +398,7 @@
       el('div', { cls: 'badges', style: 'position:static' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal }), m.featured ? el('span', { cls: 'badge pick', text: '추천' }) : null]),
       el('h1', { cls: 'zb-title', text: it.apt + (it.pyeong ? ' ' + it.pyeong + '평' : '') }),
       el('div', { cls: 'price-big t-' + dealCls(it.deal), text: priceText(it) }),
-      el('div', { cls: 'small muted', text: '단위: 만원 · 희망가(호가)' }),
+      el('div', { cls: 'small muted', text: '단위: 만원' }),
       el('div', { cls: 'small num', text: (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor }),
       el('a', { cls: 'zb-visit', href: 'tour.html?m=' + encodeURIComponent([it.apt, it.pyeong ? it.pyeong + '평' : '', it.deal, priceText(it), [it.dong, it.floor].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '#tour-form' }, [el('b', { text: '이 집 투어 신청' }), el('span', { text: '보고 싶은 날짜를 남기시면 일정을 잡아 연락드립니다' })]),
       el('div', { cls: 'zb-ask' }, [
