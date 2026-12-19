@@ -101,6 +101,24 @@
     if (name) window.gtag('event', name);
   }, true);
 
+  /* 매물 검색 조건: 검색 버튼으로 조건을 넣고 들어온 화면에서만 1건 보냅니다. */
+  try {
+    var sp = new URLSearchParams(location.search);
+    if (['complex', 'pyeong', 'min', 'max', 'deal', 'floor', 'dir', 'move'].some(function (k) { return sp.get(k); })) {
+      var path = location.pathname;
+      var deal = sp.get('deal') || (/(^|-)sale\.html|\/sale\.html/.test(path) ? '매매' : /jeonse\.html/.test(path) ? '전세' : /wolse\.html/.test(path) ? '월세' : '');
+      var CX = { skview: 'SK뷰', palucid: '팰루시드', hillstate: '힐스테이트', 'ipark-xi': '아이파크자이', others: '기타' };
+      var cx = sp.get('complex') || (path.match(/complex-(skview|palucid|hillstate|ipark-xi)-/) || [])[1] || '';
+      var mn = sp.get('min') || '', mx = sp.get('max') || '';
+      window.gtag('event', 'listing_search', {
+        search_complex: CX[cx] || cx || '전체',
+        search_deal: deal || '전체',
+        search_pyeong: sp.get('pyeong') || '전체',
+        search_price: (mn || mx) ? (mn || '0') + '~' + (mx || '') + '억' : '전체'
+      });
+    }
+  } catch (e) {}
+
   /* 양식: 휴대폰 번호 확인까지 통과해 안내 상자가 나타났을 때만 1건으로 셉니다. */
   function formDone(n) {
     if (n.nodeType !== 1) return;
