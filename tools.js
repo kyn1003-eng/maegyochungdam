@@ -1,5 +1,5 @@
 (function () {
-  var KAKAO = 'https://pf.kakao.com/_xmxaMxnX/chat', TALK = 'https://talk.naver.com/ct/wy4inii', PHONE = '01080096252';
+  var KAKAO = 'https://open.kakao.com/o/se0zQ6hi', TALK = 'https://talk.naver.com/ct/wy4inii', PHONE = '01080096252';
   function $(id) { return document.getElementById(id); }
   function num(v) { v = String(v || '').replace(/[^0-9.]/g, ''); return v ? parseFloat(v) : 0; }
   function won(w) { return Math.round(w).toLocaleString('ko-KR') + '원'; }
