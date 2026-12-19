@@ -526,6 +526,7 @@
       var phone = g('phone').replace(/[^0-9]/g, '');
       out.textContent = '';
       if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      if (window.gtag) gtag('event', 'sell_form_submit', { deal: g('deal') || '' });
       var ap = g('apt'), apt = ap === '직접 입력' ? g('aptEtc') : ap === '주소로 찾기' ? ['경기 수원시', g('gu'), g('dongName'), g('aptAddr')].filter(Boolean).join(' ') : ap;
       var loc = [apt, g('dong') ? g('dong') + '동' : '', g('ho') ? g('ho') + '호' : ''].filter(Boolean).join(' ');
       var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
@@ -551,6 +552,7 @@
       var phone = g('phone').replace(/[^0-9]/g, '');
       out.textContent = '';
       if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      if (window.gtag) gtag('event', 'tour_form_submit', { deal: g('deal') || '' });
       var apts = f.getAll('apt').map(String).join(', ');
       var md = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return d; var w = '일월화수목금토'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay()); return (+m[2]) + '월 ' + (+m[3]) + '일(' + w + ')'; };
       var days = [g('date'), g('date2')].filter(Boolean).map(md).join(', ');
