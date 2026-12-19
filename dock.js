@@ -25,7 +25,20 @@
     '#mc-dock a.home{flex:.7 1 0}#mc-dock a.home i{width:24px;height:24px}' +
     'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}}' +
     '.site-header .nav a[href$="report/"]{background:#f9550f;color:#fff!important;border-radius:999px;font-weight:800}' +
-        '@media print{#mc-dock{display:none}}';
+        '@media print{#mc-dock{display:none}}' +
+    /* 중간 폭(901~1199px): 위 메뉴가 넘치지 않게 휴대폰처럼 「메뉴」 버튼으로 접기 */
+    '@media (min-width:901px) and (max-width:1199px){' +
+    '.site-header .wrap{flex-wrap:wrap;gap:0 12px}' +
+    '.site-header .menu-toggle{display:block;margin-left:auto;background:none;border:1px solid var(--line);color:var(--brand);font-weight:700;border-radius:6px;padding:7px 12px;font-size:15px}' +
+    '.site-header .nav{display:none;width:100%;flex-direction:column;padding:4px 0 12px;margin-left:0}' +
+    '.site-header .nav.open{display:flex}' +
+    '.site-header .nav a{padding:12px 8px;font-size:17px;border-bottom:1px solid var(--line);border-radius:0;white-space:normal}' +
+    '.site-header .nav a[aria-current=page]{box-shadow:inset 3px 0 0 var(--brand)}' +
+    '.site-header .nav .nav-mine{border-bottom:1px solid var(--line);padding:6px 0}' +
+    '.site-header .nav .nav-mine span{padding-left:8px}' +
+    '.site-header .nav .nav-mine a{border-bottom:0!important}' +
+    '.site-header .nav .nav-all{padding:12px 8px}' +
+    '.site-header .brand-name{font-size:18px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var I = {
@@ -129,4 +142,51 @@
   new MutationObserver(function (list) {
     list.forEach(function (m) { m.addedNodes.forEach(formDone); });
   }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* PC에서 카톡 상담: 채팅 주소는 PC 브라우저에서 카카오 로그인 화면으로 넘어가므로
+   QR(휴대폰으로 찍으면 바로 상담) + 채널 보기 + 네이버 톡톡을 고르는 창을 띄운다. 휴대폰은 그대로 바로 연결. */
+(function () {
+  if (window.__mcKakaoPC) return; window.__mcKakaoPC = true;
+  var ua = navigator.userAgent || '';
+  var mobile = /Android|iPhone|iPad|iPod|Mobile|KAKAOTALK/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  if (mobile) return;
+  var CH = 'https://pf.kakao.com/_xmxaMxnX', CHAT = CH + '/chat', TALK = 'https://talk.naver.com/ct/wy4inii';
+  var css = '#mc-kk{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,20,24,.45)}' +
+    '#mc-kk.on{display:flex}' +
+    '#mc-kk .bx{position:relative;width:min(92vw,360px);background:#fff;border-radius:18px;padding:24px 22px 18px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.25);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222}' +
+    '#mc-kk h3{margin:0 0 4px;font-size:19px;font-weight:800}' +
+    '#mc-kk p{margin:0 0 12px;font-size:14px;color:#555;line-height:1.5;word-break:keep-all}' +
+    '#mc-kk img{width:180px;height:180px;display:block;margin:0 auto 14px;border:6px solid #fee500;border-radius:14px}' +
+    '#mc-kk a{display:block;margin-top:8px;padding:12px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none}' +
+    '#mc-kk .ch{background:#fee500;color:#191919}' +
+    '#mc-kk .tk{background:#03c75a;color:#fff}' +
+    '#mc-kk .lg{background:none;color:#888;font-weight:600;font-size:12.5px;padding:8px 0 0}' +
+    '#mc-kk .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:24px;line-height:1;color:#999;cursor:pointer;padding:6px}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var box;
+  function open() {
+    if (!box) {
+      box = document.createElement('div'); box.id = 'mc-kk';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '카카오톡 상담');
+      box.innerHTML = '<div class="bx"><button class="x" type="button" aria-label="닫기">×</button>' +
+        '<h3>카카오톡 상담</h3><p>휴대폰 카메라로 QR을 찍으면<br>카카오톡 상담창이 바로 열립니다.</p>' +
+        '<img src="/img/kakao-qr.png" alt="카카오톡 상담 QR코드">' +
+        '<a class="ch" href="' + CH + '" target="_blank" rel="noopener">PC에서 카카오톡 채널 보기</a>' +
+        '<a class="tk" href="' + TALK + '" target="_blank" rel="noopener">네이버 톡톡으로 상담</a>' +
+        '<a class="lg" href="' + CHAT + '" target="_blank" rel="noopener">카카오 계정으로 로그인해서 바로 상담 ›</a></div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        if (e.target === box || e.target.closest('.x') || e.target.closest('a')) box.classList.remove('on');
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('on'); });
+    }
+    box.classList.add('on');
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (box && box.contains(a))) return;
+    var h = a.getAttribute('href') || '';
+    if (/pf\.kakao\.com\/_xmxaMxnX\/chat|open\.kakao\.com\//i.test(h)) { e.preventDefault(); open(); }
+  });
 })();
