@@ -80,6 +80,33 @@ add=''.join(f'\n- [{e["title"]}](https://maegyochungdam.com/{e["file"]}): {e["su
 key='\n- [청담 부동산 리포트 목록](https://maegyochungdam.com/report/)'
 if add and key in s: s=s.replace(key,key+add,1)
 if s!=s0: wr('llms.txt',s)
+# 매물 정보 구조화 데이터(RealEstateListing): 등록 정보로 매번 다시 써서 새 글·가격·노출 변경을 맞춘다
+CX={'skview':('매교역푸르지오SK뷰','수원시 팔달구'),'hillstate':('힐스테이트푸르지오수원','수원시 팔달구'),
+    'ipark-xi':('수원센트럴아이파크자이','수원시 팔달구'),'palucid':('매교역팰루시드','수원시 권선구')}
+for e in reg:
+    if not os.path.exists(os.path.join(R,e['file'])): continue
+    s=rd(e['file']); s0=s
+    s=re.sub(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"RealEstateListing".*?</script>','',s)
+    name,loc=CX.get(e['key'],(e['title'].split()[0],'수원시'))
+    m=re.search(r'전용 ([\d.]+)㎡',e['summary']); rm=re.search(r'방 (\d+)개',e['summary']); bt=re.search(r'욕실 (\d+)개',e['summary'])
+    apt={"@type":"Apartment","name":f"{name} {e['dong']}","floorLevel":e['floor'],"address":{"@type":"PostalAddress","addressLocality":loc,"addressRegion":"경기도","addressCountry":"KR"}}
+    if m: apt["floorSize"]={"@type":"QuantitativeValue","value":float(m.group(1)),"unitCode":"MTK"}
+    if rm: apt["numberOfRooms"]=int(rm.group(1))
+    if bt: apt["numberOfBathroomsTotal"]=int(bt.group(1))
+    av="https://schema.org/InStock" if e.get('active') and not e.get('sold') else "https://schema.org/SoldOut"
+    if e['deal']=='매매':
+        of={"@type":"Offer","name":"매매","price":e['price']*10000,"priceCurrency":"KRW","availability":av,"offeredBy":{"@id":"https://maegyochungdam.com/#agent"}}
+    else:
+        of={"@type":"Offer","name":e['deal'],"price":(e['deposit'] or e['price'])*10000,"priceCurrency":"KRW","availability":av,"offeredBy":{"@id":"https://maegyochungdam.com/#agent"},"description":"보증금"}
+        if e['deal']=='월세' and e.get('rent'):
+            of["priceSpecification"]=[{"@type":"UnitPriceSpecification","name":"월세","price":e['rent']*10000,"priceCurrency":"KRW","unitText":"MONTH"}]
+    d={"@context":"https://schema.org","@type":"RealEstateListing","name":e['title'],"description":e['summary'],"url":"https://maegyochungdam.com/"+e['file'],
+       "datePosted":e['date'],"about":apt,"offers":of,"provider":{"@id":"https://maegyochungdam.com/#agent"}}
+    blk='<script type="application/ld+json">'+json.dumps(d,ensure_ascii=False,separators=(',',':'))+'</script>'
+    i=s.find('<style>')
+    if i<0: continue
+    s=s[:i]+blk+s[i:]
+    if s!=s0: wr(e['file'],s)
 new=json.dumps(reg,ensure_ascii=False,indent=1)
 if new!=rd(regp): wr(regp,new)
 print(f'매물 글 {len(reg)}건 중 노출 {len(act)}건')
