@@ -56,6 +56,44 @@
   }
   function dealCls(d) { return d === '매매' ? '매매' : d === '전세' ? '전세' : '월세'; }
 
+
+  /* ---------- 검색 조건용 값(평형·층·입주일) ---------- */
+  var PYMAP = {
+    skview: [[45, 16], [65, 25], [79, 30], [92, 35], [105, 40], [999, 45]],
+    hillstate: [[41, 17], [46, 19], [54, 22], [65, 26], [79, 30], [92, 34], [999, 40]],
+    'ipark-xi': [[45, 17], [65, 25], [79, 30], [92, 34], [999, 40]],
+    palucid: [[54, 22], [65, 25], [78, 30], [92, 34], [999, 40]]
+  };
+  function pyLabel(it) {
+    var m = PYMAP[it.key], a = parseFloat(it.exclusive);
+    if (m && a) { for (var k = 0; k < m.length; k++) if (a < m[k][0]) return m[k][1] + '평'; }
+    if (!it.pyeong) return '';
+    var sel = document.querySelector('form[role="search"] select[name="pyeong"]');
+    var opts = sel ? Array.prototype.map.call(sel.options, function (o) { return parseInt(o.value || o.text, 10); }).filter(function (n) { return n > 0; }) : [];
+    if (!opts.length) return it.pyeong + '평';
+    var best = opts[0];
+    opts.forEach(function (n) { if (Math.abs(n - it.pyeong) < Math.abs(best - it.pyeong)) best = n; });
+    return best + '평';
+  }
+  function floorLvl(it) {
+    if (it.lvl) return it.lvl;
+    var f = String(it.floor || ''), m = f.match(/^(저|중|고)층/);
+    if (m) return m[1];
+    m = f.match(/(\d+)층\s*\/\s*(\d+)층/);
+    if (!m) return '';
+    var r = +m[1] / +m[2];
+    return r <= 1 / 3 ? '저' : r <= 2 / 3 ? '중' : '고';
+  }
+  function moveIso(v) {
+    var t = new Date(), today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    v = String(v || '');
+    var m = v.match(/(\d{4})년\s*(\d{1,2})월\s*(?:(\d{1,2})일|(초순|중순|하순|말))?/);
+    if (!m) return today; /* 즉시·협의(날짜 없음)는 지금 입주 가능으로 봅니다 */
+    var d = m[3] ? +m[3] : m[4] === '초순' ? 5 : m[4] === '중순' ? 15 : m[4] ? 25 : 1;
+    var iso = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + d).slice(-2);
+    return iso < today ? today : iso;
+  }
+
   function card(it) {
     var c = cover(it), m = meta(it.id);
     var badges = el('div', { cls: 'badges' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal })]);
@@ -64,9 +102,9 @@
     var spec = (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor;
     return el('a', {
       cls: 'listing-card zb-card', href: 'item.html#' + it.id,
-      'data-deal': it.deal, 'data-cx': it.cx, 'data-pyeong': it.pyeong ? it.pyeong + '평' : '',
+      'data-deal': it.deal, 'data-cx': it.cx, 'data-pyeong': pyLabel(it),
       'data-price': it.deal === '매매' ? it.price : it.deposit, 'data-rent': it.rent,
-      'data-floor': it.lvl || '', 'data-dir': it.dir, 'data-move': '', 'data-date': it.date
+      'data-floor': floorLvl(it), 'data-dir': it.dir, 'data-move': moveIso(it.movein), 'data-date': it.date
     }, [
       el('div', { cls: 'thumb' }, [
         el('img', { src: c.src, alt: it.apt + ' ' + it.deal + (c.real ? ' 매물 사진' : ' 단지 일러스트'), loading: 'lazy', decoding: 'async', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }),
@@ -327,7 +365,23 @@
       g.textContent = '';
       list.forEach(function (i) { g.appendChild(card(i)); });
       var bar = document.querySelector('.result-bar b'); if (bar) bar.textContent = list.length;
+      applySearch(f);
     });
+  }
+  /* 목록을 그린 뒤 검색 조건을 다시 적용합니다(조건이 목록보다 먼저 들어와도 반영되게). */
+  function applySearch(f) {
+    var form = document.querySelector('form[role="search"]:not(.search-box)');
+    if (!form) return;
+    if (f.deal && !form.querySelector('[name="deal"]')) form.appendChild(el('input', { type: 'hidden', name: 'deal', value: f.deal }));
+    var q = new URLSearchParams(location.search);
+    q.forEach(function (v, k) { var n = form.querySelector('[name="' + k + '"]'); if (n && v) n.value = v; });
+    if (!form.__zbLive) {
+      form.__zbLive = true;
+      form.querySelectorAll('select, input[type="date"]').forEach(function (n) {
+        n.addEventListener('change', function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
+      });
+    }
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
   function visitText(it, ask) {
