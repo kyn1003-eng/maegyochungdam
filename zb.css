@@ -288,3 +288,6 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-tour-item{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--cd-soft,#fff3ee);border:1px solid #fbd3c0}.zb-tour-item b{font-size:14px;color:var(--cd)}.zb-tour-item span{font-weight:700;word-break:keep-all}
 .zb-sell input[type=date]{min-height:44px}
 .zb-tour-item[hidden]{display:none}
+
+/* 검색 조건에 맞지 않는 매물 숨김 */
+.listing-card[hidden],.zb-card[hidden]{display:none!important}
