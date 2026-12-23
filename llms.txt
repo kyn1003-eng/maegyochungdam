@@ -12,6 +12,7 @@
 - [첫 화면·추천 매물](https://maegyochungdam.com/)
 - [전체 매물](https://maegyochungdam.com/apt.html)
 - [단지정보](https://maegyochungdam.com/complex.html)
+- [아파트 배치도·평면도](https://maegyochungdam.com/plans.html): 매교역푸르지오SK뷰·힐스테이트푸르지오수원·수원센트럴아이파크자이·매교역팰루시드 단지 배치도와 평형별 평면도(방 크기 포함)
 - [시세정보](https://maegyochungdam.com/market.html)
 - [실거래가](https://maegyochungdam.com/realdeal.html): 매교역 4개 단지 국토교통부 신고 실거래가, 매일 갱신
 - [사무소 소개](https://maegyochungdam.com/about.html)
