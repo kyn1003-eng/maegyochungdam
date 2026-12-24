@@ -307,7 +307,7 @@ def put_complex_counts():
         for kind, n in zip(("sale", "jeonse", "wolse"), m.groups()):
             h = re.sub(r'(<a style="text-decoration:none" href="%s-%s\.html"><div><small class="t-[^"]+">[^<]+</small><b>)\d+(</b>)'
                        % (re.escape(base), kind), lambda x: x.group(1) + n + x.group(2), h, count=1)
-    note = f'<!--cc:start--><p class="small muted" style="margin:-8px 0 18px">단지별 숫자는 {day} 네이버부동산에 올라온 매교역 전체 매물 수입니다. 같은 세대의 중복 광고는 1건으로 셌습니다.</p><!--cc:end-->'
+    note = '<!--cc:start--><!--cc:end-->'
     if "<!--cc:start-->" in h:
         h = re.sub(r"<!--cc:start-->.*?<!--cc:end-->", lambda x: note, h, count=1, flags=re.S)
     else:
