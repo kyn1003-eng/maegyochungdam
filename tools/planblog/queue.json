@@ -1,0 +1,203 @@
+{
+ "note": "평면도 블로그 매일 1편 순서. done에 초안 만든 날짜를 적는다.",
+ "queue": [
+  {
+   "ck": "ipark-xi",
+   "py": "25평",
+   "type": "59A",
+   "done": "2026-12-25"
+  },
+  {
+   "ck": "skview",
+   "py": "35평",
+   "type": "84A",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "34평",
+   "type": "84",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "34평",
+   "type": "84A",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "25평",
+   "type": "59A",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "26평",
+   "type": "59A",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "25평",
+   "type": "59A",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "34평",
+   "type": "84A",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "30평",
+   "type": "74A",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "30평",
+   "type": "74",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "30평",
+   "type": "73A",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "30평",
+   "type": "71B",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "25평",
+   "type": "59B",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "25평",
+   "type": "59B",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "26평",
+   "type": "59B",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "34평",
+   "type": "84B",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "25평",
+   "type": "59B",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "30평",
+   "type": "74B",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "30평",
+   "type": "73B",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "25평",
+   "type": "59C",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "25평",
+   "type": "59C",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "25평",
+   "type": "59D",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "40평",
+   "type": "99",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "40평",
+   "type": "98",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "40평",
+   "type": "103",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "40평",
+   "type": "101",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "45평",
+   "type": "110",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "22평",
+   "type": "49",
+   "done": null
+  },
+  {
+   "ck": "palucid",
+   "py": "22평",
+   "type": "48B",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "19평",
+   "type": "43",
+   "done": null
+  },
+  {
+   "ck": "skview",
+   "py": "16평",
+   "type": "39",
+   "done": null
+  },
+  {
+   "ck": "hillstate",
+   "py": "17평",
+   "type": "39",
+   "done": null
+  },
+  {
+   "ck": "ipark-xi",
+   "py": "17평",
+   "type": "39",
+   "done": null
+  }
+ ]
+}
