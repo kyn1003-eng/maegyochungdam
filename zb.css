@@ -291,3 +291,13 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 
 /* 검색 조건에 맞지 않는 매물 숨김 */
 .listing-card[hidden],.zb-card[hidden]{display:none!important}
+/* 신청서 보내기 세 가지 */
+.zb-ways{display:grid;gap:10px}
+.zb-way{display:grid;gap:2px;justify-items:center;padding:14px 16px;border-radius:12px;text-decoration:none;text-align:center;border:1px solid transparent}
+.zb-way b{font-size:19px}
+.zb-way span{font-size:13.5px}
+.zb-way.sms{background:var(--cd);color:#fff}
+.zb-way.kakao{background:#fee500;color:#191919}
+.zb-direct{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;word-break:keep-all}
+.zb-direct>b{font-size:17px}
+.zb-direct .check{display:flex;gap:8px;align-items:center;font-weight:600}

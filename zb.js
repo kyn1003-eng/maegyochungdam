@@ -568,6 +568,59 @@
     return el('a', { cls: 'zb-quick-btn talk', href: TALK_URL, target: '_blank', rel: 'noopener', onclick: function () { if (text) copy(text); } },
       [el('b', { text: text ? '톡톡으로 보내기' : '네이버 톡톡' }), el('span', { text: text ? '내용이 복사됩니다 · 톡톡 창에 붙여넣기' : '톡톡으로 내놓기' })]);
   }
+  /* 신청서 보내기 세 가지: 문자 · 카카오톡 · 바로 접수(구글 Apps Script 웹 앱). 주소가 비어 있으면 바로 접수는 숨깁니다. */
+  var LEAD_URL = '';
+  async function leadSend(kind, form, d) {
+    var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 20000);
+    try {
+      var r = await fetch(LEAD_URL, { method: 'POST', signal: c.signal, body: JSON.stringify({ kind: kind, phone: d.phone, name: d.name, text: d.text, consent: form.consent.checked, website: form.website.value }) });
+      return (await r.json()).ok === true;
+    } catch (e) { return false; } finally { clearTimeout(timer); }
+  }
+  /* o = { kind, form, out, items, label, done, build } — build()는 번호가 맞지 않으면 안내를 띄우고 null */
+  function leadWays(o) {
+    var form = o.form, out = o.out, btn = form.querySelector('button[type=submit]'), box = el('div', { cls: 'zb-ways' });
+    function show(node) { out.textContent = ''; out.appendChild(node); out.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function sent(d, msg) {
+      show(el('div', null, [el('div', { cls: 'zb-done' }, [el('b', { text: msg }), el('pre', { cls: 'zb-pre', text: d.text }),
+        el('div', { cls: 'zb-quick' }, [talkBtn(d.text), el('button', { type: 'button', cls: 'zb-quick-btn copy', onclick: async function (e) { var n = e.currentTarget.firstChild; n.textContent = (await copy(d.text)) ? '복사했습니다' : '위 글을 직접 복사해 주세요'; } }, [el('b', { text: '내용 복사' })])])])]));
+    }
+    var sms = el('a', { cls: 'zb-way sms', href: 'sms:01080096252', target: '_blank', rel: 'noopener', onclick: function (e) {
+      var d = o.build(); if (!d) { e.preventDefault(); return; }
+      sms.href = 'sms:01080096252?body=' + encodeURIComponent(d.text);
+      sent(d, '문자 창에서 전송을 눌러야 전달됩니다. 문자 창이 열리지 않으면 아래 내용을 010-8009-6252로 보내 주세요.');
+    } }, [el('b', { text: '문자로 보내기' }), el('span', { text: '적으신 내용이 담긴 문자 창이 열립니다' })]);
+    var kakao = el('a', { cls: 'zb-way kakao', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function (e) {
+      var d = o.build(); if (!d) { e.preventDefault(); return; }
+      copy(d.text);
+      sent(d, '카카오톡 대화창에 붙여넣고 전송해 주세요. 아래 내용이 복사됩니다.');
+    } }, [el('b', { text: '카카오톡으로 보내기' }), el('span', { text: '내용이 복사됩니다 · 대화창에 붙여넣기' })]);
+    btn.parentNode.insertBefore(box, btn);
+    box.appendChild(sms); box.appendChild(kakao);
+    var last = form.querySelectorAll('p.small.muted'); last = last[last.length - 1];
+    if (!LEAD_URL) { btn.style.display = 'none'; if (last) last.textContent = '적으신 내용은 홈페이지에 저장되지 않으며, 문자나 카카오톡에서 전송하시면 대표 공인중개사에게 바로 전달됩니다.'; }
+    else {
+      var direct = el('div', { cls: 'zb-direct' }, [
+        el('b', { text: o.label }), el('span', { cls: 'small', text: '문자나 카카오톡 없이 여기서 바로 접수됩니다.' }),
+        el('p', { cls: 'small muted', style: 'margin:0', text: '수집 항목: 휴대폰 번호(필수), ' + o.items + '(선택) / 이용 목적: 부동산 상담 회신과 상담 이력 관리 / 보유 기간: 상담이 끝난 날로부터 1년. 동의하지 않으실 수 있으며, 이 경우 문자·카카오톡·전화로 상담하실 수 있습니다.' }),
+        el('a', { cls: 'small', href: 'privacy.html', target: '_blank', rel: 'noopener', text: '개인정보처리방침 보기' }),
+        el('label', { cls: 'check' }, [el('input', { type: 'checkbox', name: 'consent' }), el('span', { text: '개인정보 수집·이용에 동의합니다. (바로 접수할 때 필수)' })]), btn]);
+      btn.textContent = o.label; box.appendChild(direct);
+      form.appendChild(el('div', { cls: 'sr-only', 'aria-hidden': 'true' }, [el('input', { name: 'website', tabindex: '-1', autocomplete: 'off' })]));
+      if (last) last.textContent = '문자·카카오톡은 전송을 누르셔야 전달되고, 「' + o.label + '」는 누르는 즉시 대표 공인중개사에게 접수됩니다.';
+    }
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var d = o.build(); if (!d || !LEAD_URL) return;
+      if (!form.consent.checked) { show(el('p', { cls: 'zb-msg', text: '바로 접수하시려면 개인정보 수집·이용에 동의해 주세요.' })); form.consent.focus({ preventScroll: true }); return; }
+      btn.disabled = true; btn.textContent = '접수 중입니다';
+      var ok = await leadSend(o.kind, form, d);
+      btn.textContent = ok ? '접수 완료' : o.label; btn.disabled = ok;
+      /* 접수가 확인됐을 때만 .zb-done을 바로 넣어 방문 통계에 1건으로 잡히게 합니다. */
+      if (ok) show(el('div', { cls: 'zb-done' }, [el('b', { text: o.done }), el('pre', { cls: 'zb-pre', text: d.text })]));
+      else show(el('p', { cls: 'zb-msg', text: '접수가 확인되지 않았습니다. 위의 문자나 카카오톡으로 보내 주시거나 010-8009-6252로 전화해 주세요.' }));
+    });
+  }
   function renderSell() {
     var form = document.getElementById('zb-sell-form'); if (!form || form.dataset.ready) return;
     form.dataset.ready = '1';
@@ -578,22 +631,17 @@
     function sync() { var v = (form.querySelector('[name=apt]:checked') || {}).value; form.querySelectorAll('[data-show]').forEach(function (n) { n.hidden = n.getAttribute('data-show') !== v; }); }
     form.querySelectorAll('[name=apt]').forEach(function (r) { r.addEventListener('change', sync); });
     var out = document.getElementById('zb-sell-result');
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
+    leadWays({ kind: 'sell', form: form, out: out, items: '성함, 단지·동·호수, 거래 유형, 요청 내용', label: '바로 내놓기', done: '매물 접수가 완료되었습니다. 확인한 뒤 남겨 주신 번호로 연락드리겠습니다.', build: function () {
       var f = new FormData(form), g = function (k) { return String(f.get(k) || '').trim(); };
       var phone = g('phone').replace(/[^0-9]/g, '');
       out.textContent = '';
-      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return null; }
       var ap = g('apt'), apt = ap === '직접 입력' ? g('aptEtc') : ap === '주소로 찾기' ? ['경기 수원시', g('gu'), g('dongName'), g('aptAddr')].filter(Boolean).join(' ') : ap;
       var loc = [apt, g('dong') ? g('dong') + '동' : '', g('ho') ? g('ho') + '호' : ''].filter(Boolean).join(' ');
       var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
       var text = ['[매교역청담부동산 매물 내놓기]', loc ? '매물: ' + loc : '', g('deal') ? '거래: ' + g('deal') : '', g('memo') ? '내용: ' + g('memo') : '', g('name') ? '성함: ' + g('name') : '', '연락처: ' + pf].filter(Boolean).join('\n');
-      var btns = [kakaoBtn(text), talkBtn(text), el('button', { type: 'button', cls: 'zb-quick-btn copy', onclick: async function (e) { var ok = await copy(text); e.currentTarget.lastChild.textContent = ok ? '복사했습니다' : '아래 글을 직접 복사해 주세요'; } }, [el('b', { text: '내용 복사' }), el('span', { text: '카톡·톡톡에 붙여넣기' })])];
-      out.appendChild(el('div', { cls: 'zb-done' }, [
-        el('b', { text: '카카오톡이나 톡톡으로 보내기를 누르면 작성한 내용이 복사되고 상담 창이 열립니다. 창에 붙여넣기만 하시면 됩니다.' }),
-        el('pre', { cls: 'zb-pre', text: text }), el('div', { cls: 'zb-quick' }, btns)]));
-      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+      return { phone: phone, name: g('name'), text: text };
+    } });
   }
   function renderTour() {
     var form = document.getElementById('zb-tour-form'); if (!form || form.dataset.ready) return;
@@ -603,25 +651,19 @@
     var itemBox = document.getElementById('zb-tour-item');
     if (picked && itemBox) { itemBox.hidden = false; itemBox.appendChild(el('b', { text: '보고 싶은 매물' })); itemBox.appendChild(el('span', { text: picked })); }
     var out = document.getElementById('zb-tour-result');
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
+    leadWays({ kind: 'tour', form: form, out: out, items: '성함, 희망 단지·거래·평형·예산, 입주·투어 희망 일정, 요청 내용', label: '바로 신청하기', done: '매물투어 신청이 접수되었습니다. 방문 가능한 시간을 확인한 뒤 남겨 주신 번호로 연락드리겠습니다.', build: function () {
       var f = new FormData(form), g = function (k) { return String(f.get(k) || '').trim(); };
       var phone = g('phone').replace(/[^0-9]/g, '');
       out.textContent = '';
-      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return; }
+      if (!/^0\d{8,10}$/.test(phone)) { out.appendChild(el('p', { cls: 'zb-msg', text: '휴대폰 번호를 확인해 주세요. 번호만 남기셔도 접수됩니다.' })); form.phone.focus(); return null; }
       var apts = f.getAll('apt').map(String).join(', ');
       var md = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return d; var w = '일월화수목금토'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay()); return (+m[2]) + '월 ' + (+m[3]) + '일(' + w + ')'; };
       var days = [g('date'), g('date2')].filter(Boolean).map(md).join(', ');
       var when = [days, g('time')].filter(Boolean).join(' ');
       var pf = phone.length === 11 ? phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : phone;
       var text = ['[매교역청담부동산 매물투어 신청]', picked ? '매물: ' + picked : '', apts ? '단지: ' + apts : '', g('deal') ? '거래: ' + g('deal') : '', g('size') ? '평형: ' + g('size') : '', g('budget') ? '예산: ' + g('budget') : '', g('move') ? '입주 희망: ' + g('move') : '', when ? '투어 희망: ' + when : '', g('memo') ? '내용: ' + g('memo') : '', g('name') ? '성함: ' + g('name') : '', '연락처: ' + pf].filter(Boolean).join('\n');
-      var btns = [kakaoBtn(text), talkBtn(text), el('a', { cls: 'zb-quick-btn call', href: 'sms:01080096252?body=' + encodeURIComponent(text) }, [el('b', { text: '문자로 보내기' }), el('span', { text: '휴대폰 문자 앱이 열립니다' })]), el('button', { type: 'button', cls: 'zb-quick-btn copy', onclick: async function (e) { var ok = await copy(text); e.currentTarget.lastChild.textContent = ok ? '복사했습니다' : '아래 글을 직접 복사해 주세요'; } }, [el('b', { text: '내용 복사' }), el('span', { text: '카톡·톡톡에 붙여넣기' })])];
-      out.appendChild(el('div', { cls: 'zb-done' }, [
-        el('b', { text: '아래 버튼 중 하나로 보내 주시면 신청이 접수됩니다. 카카오톡·톡톡은 작성한 내용이 복사되니 대화창에 붙여넣기만 하시면 됩니다.' }),
-        el('pre', { cls: 'zb-pre', text: text }), el('div', { cls: 'zb-quick' }, btns),
-        el('p', { cls: 'small muted', text: '방문 가능한 시간을 확인한 뒤 투어 일정을 확정해 연락드립니다.' })]));
-      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+      return { phone: phone, name: g('name'), text: text };
+    } });
   }
   function render() {
     var page = document.body.getAttribute('data-zb-page');
