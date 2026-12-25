@@ -625,6 +625,7 @@
     var form = document.getElementById('zb-sell-form'); if (!form || form.dataset.ready) return;
     form.dataset.ready = '1';
     document.querySelectorAll('[data-talk]').forEach(function (a) { a.replaceWith(talkBtn('')); });
+    document.querySelectorAll('a[href="#zb-sell-form"]').forEach(function (n) { n.addEventListener('click', function (e) { e.preventDefault(); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); form.phone.focus({ preventScroll: true }); }); });
     var gu = form.querySelector('[name=gu]'), dn = form.querySelector('[name=dongName]');
     Object.keys(GU).forEach(function (g) { gu.appendChild(el('option', { value: g, text: g })); });
     gu.addEventListener('change', function () { dn.textContent = ''; dn.appendChild(el('option', { value: '', text: '동 선택' })); (GU[gu.value] || []).forEach(function (d) { dn.appendChild(el('option', { value: d, text: d })); }); });

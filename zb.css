@@ -301,3 +301,10 @@ button.deal-tab{font:inherit;font-weight:700;cursor:pointer}
 .zb-direct{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;word-break:keep-all}
 .zb-direct>b{font-size:17px}
 .zb-direct .check{display:flex;gap:8px;align-items:center;font-weight:600}
+
+/* 매물 내놓기 맨 위 연락 버튼 5개 */
+.zb-five{grid-template-columns:repeat(5,1fr)}
+.zb-five .tel{border-color:var(--ink)}
+#zb-sell-form{scroll-margin-top:90px}
+@media(min-width:900px){.zb-five{margin-right:72px}}
+@media(max-width:899px){.zb-five{grid-template-columns:1fr 1fr}.zb-five .call{grid-column:1/-1;text-align:center;justify-items:center}}
