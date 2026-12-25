@@ -39,7 +39,7 @@
   function meta(id) { return state.meta[id] || {}; }
   function live() { return state.data.items.filter(function (i) { return !meta(i.id).hidden; }); }
   /* 단지 실제 사진 (매물 사진이 없을 때 카드에 씀) */
-  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg', '매교역 푸르지오 SK VIEW': [1,2,3,4,5,6,7,8,9].map(function (n) { return 'img/skview-' + n + '.jpg'; }), '힐스테이트 푸르지오 수원': [1,2,3,4,5].map(function (n) { return 'img/hillstate-' + n + '.jpg'; }) };
+  var CXPHOTO = { '한일베라체에코플러스': 'img/apt-hanil.jpg', '매교역푸르지오SK뷰': [1,2,3,4,5,6,7,8,9].map(function (n) { return 'img/skview-' + n + '.jpg'; }), '힐스테이트푸르지오수원': [1,2,3,4,5].map(function (n) { return 'img/hillstate-' + n + '.jpg'; }) };
   function cover(it) {
     var m = meta(it.id);
     if (m.photos && m.photos.length) return { src: m.photos[0].url, real: true };
@@ -75,6 +75,10 @@
     opts.forEach(function (n) { if (Math.abs(n - it.pyeong) < Math.abs(best - it.pyeong)) best = n; });
     return best + '평';
   }
+  /* 화면에 보이는 평형: 4개 단지는 검색 조건과 같은 평형, 그 밖은 자료 그대로 */
+  function pyShow(it) { return PYMAP[it.key] && parseFloat(it.exclusive) ? pyLabel(it) : it.pyeong ? it.pyeong + '평' : ''; }
+  /* 자료에 예전 단지명이 들어와도 화면에는 정식 이름으로 */
+  var APTNAME = { skview: '매교역푸르지오SK뷰', hillstate: '힐스테이트푸르지오수원', 'ipark-xi': '수원센트럴아이파크자이', palucid: '매교역팰루시드' };
   function floorLvl(it) {
     if (it.lvl) return it.lvl;
     var f = String(it.floor || ''), m = f.match(/^(저|중|고)층/);
@@ -111,7 +115,7 @@
         badges
       ]),
       el('div', { cls: 'card-body' }, [
-        el('div', { cls: 'card-name' }, [el('span', { text: it.apt }), el('span', { text: it.pyeong ? it.pyeong + '평' : '' })]),
+        el('div', { cls: 'card-name' }, [el('span', { text: it.apt }), el('span', { text: pyShow(it) })]),
         el('div', { cls: 'card-price t-' + dealCls(it.deal), text: priceText(it) }),
         el('div', { cls: 'card-spec num', text: spec }),
         el('div', { cls: 'card-title', text: it.summary }),
@@ -385,7 +389,7 @@
   }
 
   function visitText(it, ask) {
-    return '[매교역청담 홈페이지] ' + it.apt + (it.pyeong ? ' ' + it.pyeong + '평' : '') + ' ' + it.deal + ' ' + priceText(it) + ' (' + it.dong + ' ' + it.floor + ')\n' +
+    return '[매교역청담 홈페이지] ' + it.apt + (pyShow(it) ? ' ' + pyShow(it) : '') + ' ' + it.deal + ' ' + priceText(it) + ' (' + it.dong + ' ' + it.floor + ')\n' +
       (ask ? '이 매물 문의드립니다.' : '이 집을 보러 가고 싶습니다. 가능한 날짜: ');
   }
   function visitCopy(it, ask) {
@@ -443,7 +447,7 @@
     var desc = (m.desc && m.desc.trim()) ? m.desc : [it.summary, ''].concat(it.features.map(function (f) { return '· ' + f; })).join('\n');
     var info = el('table', { cls: 'zb-info' }, [el('tbody', null, [
       row('단지명', it.apt), row('거래 형태', it.deal), row(it.deal === '월세' ? '보증금 / 월세' : it.deal === '전세' ? '전세금' : '매매가', priceLong(it)),
-      row('타입', it.type ? it.type + (it.pyeong ? ' (' + it.pyeong + '평형)' : '') : ''),
+      row('타입', it.type ? it.type + (pyShow(it) ? ' (' + pyShow(it) + '형)' : '') : ''),
       row('면적', it.exclusive ? (it.supply ? '공급 ' + it.supply + '㎡ / ' : '') + '전용 ' + it.exclusive + '㎡' : ''),
       row('동 / 층', it.dong + ' ' + it.floor), row('방향', '거실 기준 ' + it.dir), row('방 / 욕실', it.rooms + '개 / ' + it.baths + '개'),
       row('관리비', it.mgmt ? '월 평균 약 ' + (it.mgmt / 10000) + '만원' : ''), row('입주 가능일', it.movein === '즉시' ? '즉시 입주 가능' : it.movein),
@@ -451,11 +455,11 @@
     ])]);
     var side = el('aside', { cls: 'zb-side' }, [
       el('div', { cls: 'badges', style: 'position:static' }, [el('span', { cls: 'badge ' + dealCls(it.deal), text: it.deal }), m.featured ? el('span', { cls: 'badge pick', text: '추천' }) : null]),
-      el('h1', { cls: 'zb-title', text: it.apt + (it.pyeong ? ' ' + it.pyeong + '평' : '') }),
+      el('h1', { cls: 'zb-title', text: it.apt + (pyShow(it) ? ' ' + pyShow(it) : '') }),
       el('div', { cls: 'price-big t-' + dealCls(it.deal), text: priceText(it) }),
       el('div', { cls: 'small muted', text: '단위: 만원' }),
       el('div', { cls: 'small num', text: (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor }),
-      el('a', { cls: 'zb-visit', href: 'tour.html?m=' + encodeURIComponent([it.apt, it.pyeong ? it.pyeong + '평' : '', it.deal, priceText(it), [it.dong, it.floor].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '#tour-form' }, [el('b', { text: '이 집 투어 신청' }), el('span', { text: '보고 싶은 날짜를 남기시면 일정을 잡아 연락드립니다' })]),
+      el('a', { cls: 'zb-visit', href: 'tour.html?m=' + encodeURIComponent([it.apt, pyShow(it), it.deal, priceText(it), [it.dong, it.floor].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '#tour-form' }, [el('b', { text: '이 집 투어 신청' }), el('span', { text: '보고 싶은 날짜를 남기시면 일정을 잡아 연락드립니다' })]),
       el('div', { cls: 'zb-ask' }, [
         el('a', { cls: 'btn', href: KAKAO_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#fee500;border-color:#fee500;color:#191919', text: '카카오톡 문의' }),
         el('a', { cls: 'btn', href: TALK_URL, target: '_blank', rel: 'noopener', onclick: function () { visitCopy(it, true); }, style: 'background:#03c75a;border-color:#03c75a;color:#fff', text: '네이버 톡톡 문의' })]),
@@ -636,6 +640,7 @@
     try {
       var r = await fetch('data/zb.json');
       state.data = await r.json();
+      state.data.items.forEach(function (i) { if (APTNAME[i.key]) i.apt = APTNAME[i.key]; });
     } catch (e) { return; }
     try {
       var asof = state.data.asof || '', ap = asof.split('-');

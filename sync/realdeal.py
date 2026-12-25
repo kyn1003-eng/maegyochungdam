@@ -24,13 +24,13 @@ HOME_ROWS = 5
 
 # (표시 이름, 단지 페이지, 이름 판별 함수)
 APTS = [
-    ("매교역 푸르지오 SK VIEW", "complex-skview.html",
+    ("매교역푸르지오SK뷰", "complex-skview.html",
      lambda n: "푸르지오" in n and "sk" in n and "힐스테이트" not in n),
-    ("힐스테이트 푸르지오 수원", "complex-hillstate.html",
+    ("힐스테이트푸르지오수원", "complex-hillstate.html",
      lambda n: "힐스테이트푸르지오수원" in n),
-    ("수원 센트럴 아이파크 자이", "complex-ipark-xi.html",
+    ("수원센트럴아이파크자이", "complex-ipark-xi.html",
      lambda n: "센트럴아이파크자이" in n),
-    ("매교역 팰루시드", "complex-palucid.html",
+    ("매교역팰루시드", "complex-palucid.html",
      lambda n: "팰루시드" in n),
 ]
 
@@ -122,8 +122,8 @@ def main():
                     pass
                 return
 
-    silv_ok = True
     failed = set()  # 서버가 끝내 답하지 않은 달(YYYY-MM) → 지난번 자료로 채움
+    failed_silv = set()  # 분양권·입주권 자료도 같은 방식
     for ym in months_back(MONTHS):
         for lawd in LAWD:
             try:
@@ -132,23 +132,25 @@ def main():
             except Exception as e:
                 print("매매 자료 실패 — 지난 자료 사용:", lawd, ym, e)
                 failed.add(f"{ym[:4]}-{ym[4:]}")
-            if silv_ok:
-                try:
-                    rs = fetch(key, lawd, ym, API_SILV)
-                    print("분양권", lawd, ym, len(rs))
-                    for r in rs:
-                        g = (r.get("ownershipGbn") or "").strip()
-                        add(r, "입주권" if g.startswith("입") else "분양권")
-                except Exception as e:  # 분양권 자료가 안 되면 매매만으로 진행
-                    print("분양권 자료 건너뜀:", e)
-                    silv_ok = False
+            try:
+                rs = fetch(key, lawd, ym, API_SILV)
+                print("분양권", lawd, ym, len(rs))
+                for r in rs:
+                    g = (r.get("ownershipGbn") or "").strip()
+                    add(r, "입주권" if g.startswith("입") else "분양권")
+            except Exception as e:
+                print("분양권 자료 실패 — 지난 자료 사용:", lawd, ym, e)
+                failed_silv.add(f"{ym[:4]}-{ym[4:]}")
+    if len(failed) == MONTHS and len(failed_silv) == MONTHS:
+        print("서버 응답 없음 — 지난 자료와 기준일을 그대로 둠")
+        return 0
     jp = os.path.join(ROOT, "data", "realdeal.json")
-    if failed and os.path.exists(jp):
+    if (failed or failed_silv) and os.path.exists(jp):
         old = json.load(open(jp, encoding="utf-8")).get("deals", {})
         for name, v in old.items():
             have = {(x["date"], x["area"], x["floor"], x["amount"]) for x in deals.get(name, [])}
             for x in v:
-                if x["date"][:7] in failed and not x.get("type") and (x["date"], x["area"], x["floor"], x["amount"]) not in have:
+                if x["date"][:7] in (failed_silv if x.get("type") else failed) and (x["date"], x["area"], x["floor"], x["amount"]) not in have:
                     deals.setdefault(name, []).append(x)
     total = sum(len(v) for v in deals.values())
     if not total:
