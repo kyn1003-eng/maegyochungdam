@@ -107,7 +107,7 @@ def main(src, out):
     body.append(f'<p style="font-size:15px;color:#555">{tags}</p>'); txt += ['', tags]
     files=[('01-thumb.jpg','사진 1 대표'),('02-plan.jpg','사진 2 평면도'),('03-guide.jpg','사진 3 배치도'),('04-homepage.jpg','사진 4 홈페이지 배너'),('05-youtube.jpg','사진 5 유튜브 배너'),('06-card.jpg','명함'),('07-map.jpg','네이버지도 배너')]
     if os.path.exists(f'{out}/shorts.mp4'): files.append(('shorts.mp4','숏츠 영상'))
-    G=''.join((f'<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><img src="{f}" alt="{c}" style="width:100%;border-radius:4px">' if f.endswith('.jpg') else '<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><video src="shorts.mp4" controls style="width:100%"></video>')+f'<figcaption style="font-size:13px;margin-top:4px">{c} · <a href="{f}" download="{f}" style="color:#E8451C;font-weight:bold">저장</a></figcaption></figure>' for f,c in files)
+    G=''.join((f'<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><img src="{f}" alt="{c}" style="width:100%;border-radius:4px">' if f.endswith('.jpg') else '<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><video src="shorts.mp4" controls style="width:100%"></video>')+f'<figcaption style="font-size:13px;margin-top:4px">{c}<br><button class="dl" data-f="{f}" style="margin-top:4px;padding:8px 14px;min-height:40px;font-size:14px">저장</button></figcaption></figure>' for f,c in files)
     GAL='<div style="margin:0 0 22px"><p style="font-size:17px;font-weight:bold;margin:0 0 8px">사진 파일 (사진을 길게 누르거나 「저장」을 눌러 내려받기)</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+G+'</div></div>'
     page = f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>평면도 블로그 붙여넣기</title>
@@ -119,6 +119,8 @@ def main(src, out):
 </div></div>
 <script>
 function cp(id){{var el=document.getElementById(id);var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);var ok=false;try{{ok=document.execCommand('copy')}}catch(e){{}}s.removeAllRanges();document.getElementById('msg').textContent=ok?'복사했습니다. 네이버 편집기에 붙여 넣으세요.':'자동 복사가 안 됩니다. 길게 눌러 직접 복사해 주세요.'}}
+var DL=null;(async function(){{try{{DL=await claude.use('downloads')}}catch(e){{}} if(!DL){{document.querySelectorAll('.dl').forEach(function(b){{b.hidden=true}})}}}})();
+document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{var f=b.dataset.f,m=document.getElementById('msg');if(!DL){{m.textContent='여기서는 저장이 안 됩니다. 사진을 길게 눌러 저장해 주세요.';return}}try{{var r=await fetch(f);var bl=await r.blob();await DL.save({{filename:f,data:bl}});m.textContent=f+' 저장했습니다.'}}catch(e){{m.textContent=(e&&e.code==='declined')?'저장을 취소했습니다.':(e&&e.code==='host_unavailable')?'이 앱에서는 저장이 안 됩니다. 브라우저나 컴퓨터에서 열어 주세요.':'저장하지 못했습니다. 사진을 길게 눌러 저장해 주세요.'}}}}}});
 document.getElementById('ct').onclick=function(){{cp('title')}};document.getElementById('cb').onclick=function(){{cp('body')}};
 </script></body></html>'''
     open(f'{out}/naver.html', 'w').write(page)
