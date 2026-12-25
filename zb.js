@@ -569,7 +569,7 @@
       [el('b', { text: text ? '톡톡으로 보내기' : '네이버 톡톡' }), el('span', { text: text ? '내용이 복사됩니다 · 톡톡 창에 붙여넣기' : '톡톡으로 내놓기' })]);
   }
   /* 신청서 보내기 세 가지: 문자 · 카카오톡 · 바로 접수(구글 Apps Script 웹 앱). 주소가 비어 있으면 바로 접수는 숨깁니다. */
-  var LEAD_URL = '';
+  var LEAD_URL = 'https://script.google.com/macros/s/AKfycbxUJs5bxVPSEK71L8qr_HImajnWvWx7urOwSqNQFw5dAv5CTywo6N8-oc9ELBX17yI/exec';
   async function leadSend(kind, form, d) {
     var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 20000);
     try {
@@ -596,7 +596,7 @@
       sent(d, '카카오톡 대화창에 붙여넣고 전송해 주세요. 아래 내용이 복사됩니다.');
     } }, [el('b', { text: '카카오톡으로 보내기' }), el('span', { text: '내용이 복사됩니다 · 대화창에 붙여넣기' })]);
     btn.parentNode.insertBefore(box, btn);
-    box.appendChild(sms); box.appendChild(kakao);
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if (mobile) box.appendChild(sms); box.appendChild(kakao);
     var last = form.querySelectorAll('p.small.muted'); last = last[last.length - 1];
     if (!LEAD_URL) { btn.style.display = 'none'; if (last) last.textContent = '적으신 내용은 홈페이지에 저장되지 않으며, 문자나 카카오톡에서 전송하시면 대표 공인중개사에게 바로 전달됩니다.'; }
     else {
