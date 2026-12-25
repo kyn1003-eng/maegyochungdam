@@ -681,7 +681,7 @@
   async function boot() {
     fixPhoneLinks();
     try {
-      var r = await fetch('data/zb.json');
+      var r = await fetch('data/zb.json', { cache: 'no-cache' });
       state.data = await r.json();
       state.data.items.forEach(function (i) { if (APTNAME[i.key]) i.apt = APTNAME[i.key]; });
     } catch (e) { return; }
