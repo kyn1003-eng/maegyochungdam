@@ -89,6 +89,7 @@ def main(src, out):
              (f'{nm} 전체 평면도·배치도', f'https://maegyochungdam.com/plans-{ck}.html'),
              (f'{nm} 매물·단지정보', f'https://maegyochungdam.com/complex-{ck}.html'),
              ('매교역청담부동산 아실', 'https://031-222-6252.asil.kr/')]
+    if d.get('shorts'): links.insert(0, ('유튜브 숏츠로 보기', d['shorts']))
     body.append('<hr style="border:0;border-top:1px solid #ddd;margin:28px 0">')
     body.append(f'<p style="{P}">' + '<br>'.join(f'{a}: <a href="{u}">{u}</a>' for a, u in links) + '</p>')
     txt += ['', *[f'{a}: {u}' for a, u in links]]
