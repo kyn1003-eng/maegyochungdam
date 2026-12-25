@@ -109,7 +109,7 @@ def main(src, out):
 <title>네이버 붙여넣기 · {H.escape(d['title'])}</title>
 <style>body{{margin:0;background:#f3f3f3;font-family:'Noto Sans KR',sans-serif;color:#1F2937}}.bar{{position:sticky;top:0;background:#1F2937;color:#fff;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}}.bar b{{flex:1 1 200px;font-size:15px}}button{{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:8px;padding:11px 18px;min-height:44px;background:#E8451C;color:#fff;cursor:pointer}}#msg{{font-size:14px;color:#fff3a8}}.wrap{{max-width:760px;margin:20px auto;background:#fff;padding:32px 28px;border-radius:10px}}.lab{{font-size:13px;color:#888;margin:0 0 6px}}</style></head><body>
 <div class="bar"><b>네이버 붙여넣기 · 평면도 블로그</b><button id="ct">제목 복사</button><button id="cb">본문 복사</button><span id="msg" role="status"></span></div>
-<div class="wrap"><p class="lab">제목</p><div id="title" style="font-size:26px;font-weight:bold;line-height:1.5;margin-bottom:24px">{H.escape(d['title'])}</div>
+<div class="wrap"><p style="margin:0 0 18px;padding:12px 14px;background:#fff3a8;border-radius:8px;font-size:15px;line-height:1.6"><b>발행 전 꼭:</b> 네이버 편집기 위쪽 「장소」 버튼 → 「매교역청담부동산」 검색 → 본문 맨 아래에 첨부. 그래야 플레이스 「블로그 리뷰」에 연결됩니다. (이 안내문은 복사되지 않습니다)</p><p class="lab">제목</p><div id="title" style="font-size:26px;font-weight:bold;line-height:1.5;margin-bottom:24px">{H.escape(d['title'])}</div>
 <p class="lab">본문</p><div id="body" style="font-size:16px;line-height:1.9;color:#1F2937">
 {chr(10).join(body)}
 </div></div>
