@@ -1,0 +1,48 @@
+/* 매교역청담부동산 홈페이지 접수 받기 (매물투어 신청 · 매물 내놓기)
+   구글 시트 「홈페이지 접수 - 매물투어 매물내놓기」 > 확장 프로그램 > Apps Script 에 이 내용을 통째로 붙여넣고
+   배포 > 새 배포 > 유형: 웹 앱 / 실행 사용자: 나 / 액세스 권한: 모든 사용자 로 배포한 뒤
+   나오는 웹 앱 주소(https://script.google.com/macros/s/.../exec)를 Claude에게 알려 주세요. */
+
+var NOTIFY_EMAIL = 'kyn1003@gmail.com';   // 접수 알림을 받을 메일(휴대폰 Gmail 앱 알림으로 옴)
+var KIND = { tour: '매물투어 신청', sell: '매물 내놓기' };
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.website) return out({ ok: true });                 // 자동 등록 프로그램 차단용 빈칸
+    var phone = String(d.phone || '').replace(/[^0-9]/g, '');
+    if (!/^0\d{8,10}$/.test(phone)) return out({ ok: false, error: 'phone' });
+    if (d.consent !== true) return out({ ok: false, error: 'consent' });
+    var kind = KIND[d.kind] || '기타';
+    var name = String(d.name || '').slice(0, 40);
+    var text = String(d.text || '').slice(0, 3000);
+    var when = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+
+    lock.waitLock(10000);
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    sh.appendRow([when, kind, "'" + phone, name, text, '동의', '새 접수']);
+    lock.releaseLock();
+
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      subject: '[홈페이지 ' + kind + '] ' + phone + (name ? ' ' + name : ''),
+      body: text + '\n\n접수 시각: ' + when + '\n접수 목록: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+    });
+    return out({ ok: true });
+  } catch (err) {
+    try { lock.releaseLock(); } catch (x) {}
+    return out({ ok: false, error: 'server' });
+  }
+}
+
+function doGet() { return out({ ok: true, ready: true }); }
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* 배포 전에 한 번 실행해서 권한 허용 + 테스트 메일 확인용 (위 메뉴에서 testNotify 선택 후 ▶ 실행) */
+function testNotify() {
+  MailApp.sendEmail(NOTIFY_EMAIL, '[홈페이지 접수] 연결 테스트', '이 메일이 오면 알림 설정이 끝난 것입니다.');
+}
