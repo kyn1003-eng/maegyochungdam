@@ -74,8 +74,7 @@ def main(src, out):
         elif t == 'img': slot(b['n'], b['f'], b['cap'])
         elif t == 'case': body.append(f'<p style="{P};padding:14px 18px;background:#f3f4f6;border-radius:8px">{inl(b["x"])}</p>'); txt.append('[사례] ' + b['x'])
         elif t == 'list':
-            # 네이버 PC 편집기는 <ul>/<li> 목록을 붙여넣을 때 빠뜨리므로 번호 붙인 문단으로 넣는다
-            body.append(f'<p style="{P}">' + '<br>'.join(f'{n}. {inl(i)}' for n, i in enumerate(b['items'], 1)) + '</p>')
+            body.append('<ul style="font-size:16px;line-height:1.9;margin:0 0 16px;padding-left:22px">' + ''.join(f'<li>{inl(i)}</li>' for i in b['items']) + '</ul>')
             txt += ['· ' + i for i in b['items']]
         elif t == 'table':
             r = b['rows']
