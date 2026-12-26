@@ -108,7 +108,11 @@ def main(src, out):
     files=[('01-thumb.jpg','사진 1 대표'),('02-plan.jpg','사진 2 평면도'),('03-guide.jpg','사진 3 배치도'),('04-homepage.jpg','사진 4 홈페이지 배너'),('05-youtube.jpg','사진 5 유튜브 배너'),('06-card.jpg','명함'),('07-map.jpg','네이버지도 배너')]
     if os.path.exists(f'{out}/shorts.mp4'): files.append(('shorts.mp4','숏츠 영상'))
     G=''.join((f'<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><img src="{f}" alt="{c}" style="width:100%;border-radius:4px">' if f.endswith('.jpg') else '<figure style="margin:0;border:1px solid #ddd;border-radius:8px;padding:6px;text-align:center"><video src="shorts.mp4" controls style="width:100%"></video>')+f'<figcaption style="font-size:13px;margin-top:4px">{c}<br><button class="dl" data-f="{f}" style="margin-top:4px;padding:8px 14px;min-height:40px;font-size:14px">저장</button></figcaption></figure>' for f,c in files)
-    GAL='<div style="margin:0 0 22px"><p style="font-size:17px;font-weight:bold;margin:0 0 8px">사진 파일 (사진을 길게 누르거나 「저장」을 눌러 내려받기)</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+G+'</div></div>'
+    import zipfile
+    with zipfile.ZipFile(f'{out}/photos.zip','w',zipfile.ZIP_STORED) as z:
+        for f,c in files:
+            if f.endswith('.jpg'): z.write(f'{out}/{f}', f)
+    GAL='<div style="margin:0 0 22px"><button class="dl" data-f="photos.zip" style="width:100%;padding:14px;font-size:18px;margin:0 0 12px">사진 7장 한 번에 내려받기</button><p style="font-size:15px;font-weight:bold;margin:0 0 8px">한 장씩 받으려면 아래 「저장」을 누르세요</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+G+'</div></div>'
     page = f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>평면도 블로그 붙여넣기</title>
 <style>body{{margin:0;background:#f3f3f3;font-family:'Noto Sans KR',sans-serif;color:#1F2937}}.bar{{position:sticky;top:0;background:#1F2937;color:#fff;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}}.bar b{{flex:1 1 200px;font-size:15px}}button{{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:8px;padding:11px 18px;min-height:44px;background:#E8451C;color:#fff;cursor:pointer}}#msg{{font-size:14px;color:#fff3a8}}.wrap{{max-width:760px;margin:20px auto;background:#fff;padding:32px 28px;border-radius:10px}}.lab{{font-size:13px;color:#888;margin:0 0 6px}}</style></head><body>
