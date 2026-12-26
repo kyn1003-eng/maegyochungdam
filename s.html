@@ -1,0 +1,144 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>안내드리는 매물 · 매교역청담부동산</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --cd:#E8451C; --cd2:#C3340F; --cdl:#FDF1EC; --cdb:#F4C9B8;
+  --tx:#23201F; --sub:#6B625E; --ln:#E6E0DD; --bg:#F7F5F3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);line-height:1.6;
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 30px}
+
+/* 머리 */
+.top{padding:22px 2px 14px;text-align:center}
+.top .bar{width:38px;height:4px;border-radius:999px;background:var(--cd);margin:0 auto 12px}
+.top h1{font-size:19px;font-weight:800;letter-spacing:-.03em}
+.top h1 em{font-style:normal;color:var(--cd)}
+.top p{margin-top:5px;font-size:12.5px;color:var(--sub)}
+.note{margin:0 2px 16px;padding:13px 15px;background:#fff;border:1px solid var(--cdb);
+  border-left:3px solid var(--cd);border-radius:10px;font-size:13.5px;line-height:1.65;white-space:pre-line}
+
+/* 카드 */
+.cards{display:grid;gap:13px}
+.cd{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(35,32,31,.05)}
+.cd .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px 11px;border-bottom:2.5px solid var(--acc,var(--cd))}
+.cd .hd b{font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--acc,var(--tx))}
+.cd .hd i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;
+  background:var(--acc,var(--cd));border-radius:999px;padding:3px 10px;letter-spacing:-.02em}
+.cd .pr{padding:14px 16px 2px;font-size:27px;font-weight:800;letter-spacing:-.04em;color:var(--cd2)}
+.cd .pr s{text-decoration:none;display:block;font-size:11.5px;font-weight:600;color:var(--sub);
+  letter-spacing:0;margin-top:1px}
+.cd dl{display:grid;grid-template-columns:62px 1fr;padding:9px 16px 14px;gap:3px 0}
+.cd dt{font-size:12.5px;color:var(--sub);font-weight:600;padding:3px 0}
+.cd dd{font-size:13px;font-weight:600;padding:3px 0;word-break:keep-all}
+.cd .ft{padding:11px 16px 13px;background:var(--cdl);border-top:1px solid var(--cdb);
+  font-size:12.5px;line-height:1.6;word-break:keep-all}
+.cd .ft b{color:var(--cd2);font-weight:700}
+
+/* 연락 */
+.ask{margin-top:22px;padding:18px 16px 20px;background:#fff;border:1px solid var(--ln);border-radius:14px;text-align:center}
+.ask h2{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.ask p{margin-top:5px;font-size:12.5px;color:var(--sub)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btns a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;
+  border-radius:10px;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.02em;
+  border:1.5px solid var(--ln);background:#fff;color:var(--tx)}
+.btns a.pr{grid-column:1/-1;background:var(--cd);border-color:var(--cd);color:#fff}
+.btns a:active{filter:brightness(.96)}
+.foot{margin-top:18px;text-align:center;font-size:11.5px;color:var(--sub);line-height:1.75}
+.foot b{color:var(--tx);font-weight:700}
+.msg{margin:40px 0;padding:30px 18px;text-align:center;background:#fff;
+  border:1px solid var(--ln);border-radius:14px;font-size:14px;color:var(--sub);line-height:1.8}
+.msg b{display:block;font-size:16px;color:var(--tx);margin-bottom:6px}
+@media(max-width:380px){.cd .pr{font-size:24px}.top h1{font-size:17.5px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="msg"><b>불러오는 중입니다</b>잠시만 기다려 주세요.</div>
+</div>
+<script>
+/* 안내드리는 매물 — 내용이 주소 안에 들어 있어 서버에 저장되지 않습니다 */
+var CX={1:["매교역푸르지오SK뷰","#E2402B"],2:["힐스테이트푸르지오수원","#0B6B35"],
+        3:["수원센트럴아이파크자이","#D21F6E"],4:["매교역팰루시드","#1F5BB8"],
+        5:["수원성중흥S-클래스","#8A5A2B"],6:["우만한일베라체에코플러스","#6B4FA8"],
+        7:["광교루브루아파트","#0E7490"]};
+var DEAL={1:"매매",2:"전세",3:"월세"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function u8(b){b=b.replace(/-/g,"+").replace(/_/g,"/");
+  while(b.length%4)b+="=";
+  var s=atob(b),u=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return u}
+function decode(raw){
+  var tag=raw.charAt(0),body=u8(raw.slice(1));
+  if(tag==="1"){
+    if(!window.DecompressionStream)return Promise.reject(new Error("old"));
+    var ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();
+    w.write(body);w.close();
+    return new Response(ds.readable).arrayBuffer().then(function(b){
+      return JSON.parse(new TextDecoder().decode(b))});
+  }
+  return Promise.resolve(JSON.parse(new TextDecoder().decode(body)));
+}
+function cardHTML(it){
+  var cx=CX[it[0]]||[it[8]||"",""],nm=cx[0],col=cx[1]||"#23201F";
+  var deal=DEAL[it[4]]||"",st=col?' style="--acc:'+col+'"':"";
+  var rows="";
+  function row(k,v){if(v)rows+="<dt>"+k+"</dt><dd>"+esc(v)+"</dd>"}
+  var loc=[it[1],it[2]].filter(Boolean).join(" · ");
+  row("동·층",loc);row("면적",it[3]);row("입주",it[6]);
+  return '<article class="cd"'+st+'>'
+    +'<div class="hd"><b>'+esc(nm)+'</b><i>'+esc(deal)+'</i></div>'
+    +'<div class="pr">'+esc(it[5])+(deal==="월세"?'<s>보증금 / 월세</s>':'')+'</div>'
+    +(rows?'<dl>'+rows+'</dl>':'')
+    +(it[7]?'<div class="ft"><b>특징</b> '+esc(it[7])+'</div>':'')
+    +'</article>'}
+function page(d){
+  var items=(d.i||[]).map(cardHTML).join("");
+  return '<div class="top"><div class="bar"></div>'
+    +'<h1>안내드리는 <em>매물</em></h1>'
+    +'<p>매교역청담부동산 · 대표 공인중개사 김양남</p></div>'
+    +(d.n?'<div class="note">'+esc(d.n)+'</div>':'')
+    +'<div class="cards">'+items+'</div>'
+    +'<section class="ask"><h2>보고 싶으신 집 말씀해 주세요</h2>'
+    +'<p>시간 맞춰 보실 수 있게 잡아 드리겠습니다.</p>'
+    +'<div class="btns">'
+      +'<a class="pr" href="tel:010-8009-6252">전화하기 010-8009-6252</a>'
+      +'<a href="sms:010-8009-6252">문자 보내기</a>'
+      +'<a href="tel:031-222-6252">사무소 031-222-6252</a>'
+      +'<a href="https://open.kakao.com/o/se0zQ6hi" target="_blank" rel="noopener">카카오톡 상담</a>'
+      +'<a href="https://talk.naver.com/ct/wy4inii" target="_blank" rel="noopener">네이버 톡톡</a>'
+    +'</div></section>'
+    +'<div class="foot"><b>매교역청담공인중개사사무소</b><br>'
+    +'경기도 수원시 팔달구 세지로174번길 4, 1층<br>'
+    +'매교역푸르지오SK뷰 2번 게이트 횡단보도 앞<br>'
+    +'등록번호 41115-2026-00008 · 대표 김양남</div>'}
+function show(h){document.getElementById("app").innerHTML=h}
+function note(t,s){show('<div class="msg"><b>'+esc(t)+'</b>'+esc(s)+'</div>')}
+(function(){
+  var raw=(location.hash||"").replace(/^#/,"");
+  if(!raw){note("안내 내용이 없습니다","받으신 주소를 끝까지 복사해 다시 열어 주세요.");return}
+  decode(raw).then(function(d){
+    if(!d||!d.i||!d.i.length){note("안내 내용이 없습니다","매교역청담부동산으로 연락 주시면 다시 보내 드리겠습니다.");return}
+    if(d.x){var t=new Date(d.x+"T23:59:59+09:00");
+      if(!isNaN(t)&&Date.now()>t.getTime()){
+        note("안내 기간이 지났습니다","매물은 계속 바뀝니다. 매교역청담부동산 010-8009-6252로 연락 주시면 지금 나와 있는 집으로 다시 보내 드리겠습니다.");return}}
+    show(page(d));
+    if(d.i[0]){var c=CX[d.i[0][0]];document.title=(c?c[0]+" 외 ":"")+"안내 매물 · 매교역청담부동산"}
+  }).catch(function(){
+    note("내용을 읽지 못했습니다","주소가 잘린 것 같습니다. 받으신 주소를 끝까지 복사해 다시 열어 주시거나, 010-8009-6252로 연락 주세요.");
+  });
+})();
+</script>
+</body></html>
