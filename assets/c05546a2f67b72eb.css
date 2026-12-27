@@ -111,3 +111,10 @@ body{padding-left:248px}
 .hero h1 .h1-kw{display:block;margin-bottom:14px;font-size:13px;line-height:1.4;letter-spacing:.06em;font-weight:700;color:var(--brand-deep)}
 .rd-tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:4px;background:#eef3fb;color:#2a5596;font-size:10.5px;font-weight:700;vertical-align:1px}
 .hq-t small.rd-tag,.rdp-sum td small.rd-tag,.mk-rd small.rd-tag{display:inline-block;margin-top:0}
+.rdp-jump a{border:2px solid transparent;color:#fff;padding:10px 16px;font-size:15px;font-weight:700}
+.rdp-jump a[href="#skview"]{background:#E2402B}.rdp-jump a[href="#hillstate"]{background:#0B6B35}.rdp-jump a[href="#ipark-xi"]{background:#D21F6E}.rdp-jump a[href="#palucid"]{background:#1F5BB8}
+.rdp-apt{border:2px solid #9aa1ab;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+#skview.rdp-apt{border-color:#E2402B}#hillstate.rdp-apt{border-color:#0B6B35}#ipark-xi.rdp-apt{border-color:#D21F6E}#palucid.rdp-apt{border-color:#1F5BB8}
+#skview .rdp-head h2{color:#E2402B}#hillstate .rdp-head h2{color:#0B6B35}#ipark-xi .rdp-head h2{color:#D21F6E}#palucid .rdp-head h2{color:#1F5BB8}
+.rdp-apt .mk-t{border:1px solid #b9bfc7}.rdp-apt .mk-t th,.rdp-apt .mk-t td{border:1px solid #cfd4da}.rdp-apt .mk-t thead th{background:#f1f3f5;color:#374151}
+.rdp-list{border:2px solid #b9bfc7}
