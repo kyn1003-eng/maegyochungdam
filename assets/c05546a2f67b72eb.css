@@ -118,3 +118,11 @@ body{padding-left:248px}
 #skview .rdp-head h2{color:#E2402B}#hillstate .rdp-head h2{color:#0B6B35}#ipark-xi .rdp-head h2{color:#D21F6E}#palucid .rdp-head h2{color:#1F5BB8}
 .rdp-apt .mk-t{border:1px solid #b9bfc7}.rdp-apt .mk-t th,.rdp-apt .mk-t td{border:1px solid #cfd4da}.rdp-apt .mk-t thead th{background:#f1f3f5;color:#374151}
 .rdp-list{border:2px solid #b9bfc7}
+.mk-card{border:2px solid #9aa1ab;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mk-card:has(a[href="complex-skview.html"]){border-color:#E2402B}.mk-card:has(a[href="complex-skview.html"]) .mk-head{background:#E2402B}
+.mk-card:has(a[href="complex-hillstate.html"]){border-color:#0B6B35}.mk-card:has(a[href="complex-hillstate.html"]) .mk-head{background:#0B6B35}
+.mk-card:has(a[href="complex-ipark-xi.html"]){border-color:#D21F6E}.mk-card:has(a[href="complex-ipark-xi.html"]) .mk-head{background:#D21F6E}
+.mk-card:has(a[href="complex-palucid.html"]){border-color:#1F5BB8}.mk-card:has(a[href="complex-palucid.html"]) .mk-head{background:#1F5BB8}
+.mk-card .mk-head b,.mk-card .mk-head b a{color:#fff;font-size:17px}
+.mk-card .mk-cnt{background:#fff;border-radius:999px;padding:3px 10px;color:#374151}
+.mk-card .mk-t{border:1px solid #b9bfc7}.mk-card .mk-t th,.mk-card .mk-t td{border:1px solid #cfd4da}.mk-card .mk-t thead th{background:#f1f3f5;color:#374151}.mk-card .mk-t tr:last-child td{border-bottom:1px solid #cfd4da}
