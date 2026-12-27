@@ -106,7 +106,7 @@
     var spec = (it.exclusive ? '전용 ' + it.exclusive + '㎡ · ' : '') + it.dong + ' ' + it.floor;
     return el('a', {
       cls: 'listing-card zb-card', href: 'item.html#' + it.id,
-      'data-deal': it.deal, 'data-cx': it.cx, 'data-pyeong': pyLabel(it),
+      'data-deal': it.deal, 'data-apt': it.apt, 'data-cx': it.cx, 'data-pyeong': pyLabel(it),
       'data-price': it.deal === '매매' ? it.price : it.deposit, 'data-rent': it.rent,
       'data-floor': floorLvl(it), 'data-dir': it.dir, 'data-move': moveIso(it.movein), 'data-date': it.date
     }, [
@@ -372,11 +372,50 @@
       applySearch(f);
     });
   }
+  /* 「기타 지역·단지」를 고르면 아파트명 검색칸을 보여 주고, 입력한 이름으로 한 번 더 거릅니다. */
+  function aptNorm(v) { return String(v || '').toLowerCase().replace(/이편한/g, 'e편한').replace(/에스클래스/g, 's클래스').replace(/[·.,()-]/g, ''); }
+  function aptMatch(name, q) {
+    var n = aptNorm(name).replace(/\s+/g, '');
+    /* 입력 중인 자음·모음과 끝의 「아파트」는 빼고 비교 */
+    var ws = aptNorm(q).replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\s+/).map(function (w) { return w.replace(/아파트$/, ''); }).filter(Boolean);
+    return ws.every(function (w) { return n.indexOf(w) >= 0 || (ws.length > 1 && /동$/.test(w)); });
+  }
+  function aptNameField(form, f) {
+    var sel = form.querySelector('select[name="complex"]');
+    if (!sel || !sel.querySelector('option[value="others"]')) return;
+    var dl = document.getElementById('zb-aptname-list'), input = form.querySelector('[name="aptname"]');
+    if (!input) {
+      dl = el('datalist', { id: 'zb-aptname-list' });
+      input = el('input', { cls: 'input', type: 'text', name: 'aptname', list: 'zb-aptname-list', placeholder: '예: 한일베라체', autocomplete: 'off' });
+      var box = el('label', { cls: 'field full', style: 'display:none' }, [el('span', { text: '아파트명 검색' }), input, dl]);
+      var host = sel.closest('.field'); host.parentNode.insertBefore(box, host.nextSibling);
+      var sync = function () { var on = sel.value === 'others'; box.style.display = on ? '' : 'none'; if (!on) input.value = ''; };
+      input.addEventListener('input', function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
+      form.addEventListener('reset', function () { setTimeout(sync, 0); });
+      /* 페이지의 기본 검색이 먼저 돈 뒤에 실행됩니다 */
+      form.addEventListener('submit', function () {
+        sync();
+        if (!input.value.trim()) return;
+        var shown = 0;
+        document.querySelectorAll('.listing-grid .listing-card').forEach(function (c) {
+          if (!c.hidden && !aptMatch(c.getAttribute('data-apt'), input.value)) c.hidden = true;
+          if (!c.hidden) shown++;
+        });
+        var b = document.querySelector('.result-bar b'); if (b) b.textContent = shown;
+        var e = document.getElementById('pv-empty'); if (e) e.hidden = shown > 0;
+      });
+    }
+    var names = {};
+    itemsOf('others').forEach(function (i) { if (!f.deal || i.deal === f.deal) names[i.apt] = 1; });
+    dl.textContent = '';
+    Object.keys(names).sort(function (x, y) { return x.localeCompare(y, 'ko'); }).forEach(function (n) { dl.appendChild(el('option', { value: n })); });
+  }
   /* 목록을 그린 뒤 검색 조건을 다시 적용합니다(조건이 목록보다 먼저 들어와도 반영되게). */
   function applySearch(f) {
     var form = document.querySelector('form[role="search"]:not(.search-box)');
     if (!form) return;
     if (f.deal && !form.querySelector('[name="deal"]')) form.appendChild(el('input', { type: 'hidden', name: 'deal', value: f.deal }));
+    aptNameField(form, f);
     var q = new URLSearchParams(location.search);
     q.forEach(function (v, k) { var n = form.querySelector('[name="' + k + '"]'); if (n && v) n.value = v; });
     if (!form.__zbLive) {
