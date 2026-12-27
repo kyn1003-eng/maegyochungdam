@@ -181,7 +181,7 @@ def mini(v, rows, key):
                      for x in v[:rows])
     else:
         li = f'<li class="none">{EMPTY}</li>'
-    return (f'<div class="mk-rd"><div class="mk-rd-h"><b>최근 실거래</b>'
+    return (f'<div class="mk-rd"><div class="mk-rd-h"><span><b>최근 실거래</b><small>국토부 신고</small></span>'
             f'<a href="realdeal.html#{key}">실거래가 전체 →</a></div><ul>{li}</ul></div>')
 
 

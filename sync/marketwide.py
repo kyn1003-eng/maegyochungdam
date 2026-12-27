@@ -3,7 +3,7 @@
 사용: python3 sync/marketwide.py <네이버 수집 엑셀.xlsx> [YYYY-MM-DD]
 - 엑셀의 「전체 매물목록」 시트(같은 동·층·면적·거래유형 1건으로 묶인 목록)를 읽는다.
 - 임대동(SK뷰 148동·힐스테이트 124동·센트럴 130동)은 뺀다.
-- 전용면적 구간은 숏츠 집계와 같다(59·71·74·84·99·101·103·110㎡). 59㎡ 미만 평형은 표에 넣지 않는다(건수에는 포함).
+- 전용면적 구간은 숏츠 집계와 같다(59·71·74·84·99·101·103·110㎡). 59㎡ 미만 소형(39·43·48/49㎡)도 표에 넣는다.
 - 매매: 5천만 원 구간 중 매물이 가장 많은 구간(그 구간이 3건 이상일 때). 3건 미만이면 최저~최고 + "(범위)".
 - 전세: 최저~최고(1건이면 "○억 (1건)"). 월세: 보증금 범위 · 월세 범위(보증금 2억 미만 일반 월세가 있으면 그것만, 반전세만 있으면 반전세).
 - index.html, home.html, market.html의 기준일·표·안내 문구만 바꾸고 나머지는 건드리지 않는다.
@@ -19,7 +19,7 @@ ORDER = [('매교역푸르지오SK뷰', 'skview', '매교역푸르지오SK뷰', 
          ('매교역팰루시드', 'palucid', '매교역팰루시드', None)]
 
 def bucket(a):
-    for lim, s in [(50, None), (62, 59), (73, 71), (77, 74), (87, 84), (100, 99), (102, 101), (105, 103)]:
+    for lim, s in [(41, 39), (45, 43), (50, 48), (62, 59), (73, 71), (77, 74), (87, 84), (100, 99), (102, 101), (105, 103)]:
         if a < lim: return s
     return 110
 
@@ -88,6 +88,9 @@ def main():
         trs = []
         for b in sorted(by):
             g = by[b]
+            lab = b
+            if b == 48:  # 힐스테이트 49.9㎡ → 49㎡, 팰루시드 48㎡
+                lab = min(int(float(r[h['전용(㎡)']])) for k in g for r in g[k])
             s = [r[h['매매가(원)']] for r in g['매매'] if r[h['매매가(원)']]]
             if s:
                 bands = {}
@@ -111,8 +114,8 @@ def main():
                 wtd = '<td>%s</td>' % wol
             else: wtd = '<td class="num">-</td>'
             if sale == '-' and jeon == '-' and not w: continue
-            trs.append('<tr><td>%d㎡</td><td class="s num">%s</td><td class="num">%s</td>%s</tr>' % (b, sale, jeon, wtd))
-        cards.append('<div class="mk-card"><div class="mk-head"><b><a href="complex-%s.html">%s</a></b><span class="mk-cnt num"><em class="s">매매 %d</em>%s · <em class="j">전세 %d</em>%s · <em class="w">월세 %d</em>%s건</span></div><div class="mk-scroll"><table class="mk-t"><thead><tr><th>전용</th><th>매매(최다)</th><th>전세</th><th>월세</th></tr></thead><tbody>%s</tbody></table></div></div>' % (slug, disp, cnt['매매'], dl(name, '매매'), cnt['전세'], dl(name, '전세'), cnt['월세'], dl(name, '월세'), ''.join(trs)))
+            trs.append('<tr><td>%d㎡</td><td class="s num">%s</td><td class="num">%s</td>%s</tr>' % (lab, sale, jeon, wtd))
+        cards.append('<div class="mk-card"><div class="mk-head"><b><a href="complex-%s.html">%s</a></b><span class="mk-cnt num"><em class="s">매매 %d</em>%s · <em class="j">전세 %d</em>%s · <em class="w">월세 %d</em>%s건</span></div><div class="mk-lb">광고 호가 <small>네이버부동산 매물</small></div><div class="mk-scroll"><table class="mk-t"><thead><tr><th>전용</th><th>매매(최다)</th><th>전세</th><th>월세</th></tr></thead><tbody>%s</tbody></table></div></div>' % (slug, disp, cnt['매매'], dl(name, '매매'), cnt['전세'], dl(name, '전세'), cnt['월세'], dl(name, '월세'), ''.join(trs)))
     grid = '<div class="mk-grid">' + ''.join(cards) + '</div>'
     if delta:
         tsum = {k: sum(v for (n, t), v in delta.items() if t == k and n != '전체') for k in tot}
