@@ -30,8 +30,7 @@
   }
  },
  "51665306": {
-  "featured": true,
-  "featuredOrder": 1
+  "hidden": true
  },
  "_settings": {
   "excludeKeys": [

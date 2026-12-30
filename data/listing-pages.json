@@ -250,7 +250,8 @@
   "deposit": 5000,
   "rent": 200,
   "features": "에어컨4대·중문·간접조명·붙박이장",
-  "active": true
+  "active": false,
+  "sold": true
  },
  {
   "file": "report/listing-ipark-xi-119-30py-wolse-2026-12.html",
