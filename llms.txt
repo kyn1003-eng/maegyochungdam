@@ -39,7 +39,7 @@
 
 
 ## 매교역 4개 단지별 페이지
-사무소는 매교역푸르지오SK뷰 2번 게이트 횡단보도 앞에 있으며, 아래 4개 단지의 매매·전세·월세를 직접 중개합니다. 단지마다 매물, 평형별 호가 시세, 국토교통부 실거래가, 일반분양가(입주자모집공고 기준), 평면도·배치도를 함께 제공합니다.
+사무소는 매교역푸르지오SK뷰 2번 게이트 횡단보도 앞에 있으며, 아래 4개 단지의 매매·전세·월세를 직접 중개합니다. 단지마다 매물, 평형별 호가 시세, 국토교통부 실거래가, 일반분양가(입주자모집공고 기준), 평형별 관리비(K-apt 공개자료 기준 추정), 평면도·배치도를 함께 제공합니다.
 - [매교역푸르지오SK뷰 매물·단지정보](https://maegyochungdam.com/complex-skview.html): 수원시 팔달구 매교동, 3,603세대, 2022년 7월 입주. 매매 https://maegyochungdam.com/complex-skview-sale.html · 전세 https://maegyochungdam.com/complex-skview-jeonse.html · 월세 https://maegyochungdam.com/complex-skview-wolse.html · 평면도 https://maegyochungdam.com/plans-skview.html
 - [힐스테이트푸르지오수원 매물·단지정보](https://maegyochungdam.com/complex-hillstate.html): 수원시 팔달구 매교동, 2,586세대, 2022년 8월 입주. 매매 https://maegyochungdam.com/complex-hillstate-sale.html · 전세 https://maegyochungdam.com/complex-hillstate-jeonse.html · 월세 https://maegyochungdam.com/complex-hillstate-wolse.html · 평면도 https://maegyochungdam.com/plans-hillstate.html
 - [수원센트럴아이파크자이 매물·단지정보](https://maegyochungdam.com/complex-ipark-xi.html): 수원시 팔달구 인계동, 3,432세대, 2023년 7월 입주. 매매 https://maegyochungdam.com/complex-ipark-xi-sale.html · 전세 https://maegyochungdam.com/complex-ipark-xi-jeonse.html · 월세 https://maegyochungdam.com/complex-ipark-xi-wolse.html · 평면도 https://maegyochungdam.com/plans-ipark-xi.html
