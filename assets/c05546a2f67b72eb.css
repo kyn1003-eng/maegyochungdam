@@ -164,3 +164,4 @@ ul.rp-list>li:has(a[href*="listing-skview-"]){border-top-color:#E2402B}ul.rp-lis
 .ps-h{border-bottom:2px solid var(--cx)}
 .cx-spec .spec th{border-left:4px solid var(--cx)}
 .cx-spec .spec td,.cx-spec .spec th{border-bottom:1px solid color-mix(in srgb,var(--cx) 22%,#fff)}
+.mg-s{display:block;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:2px}
