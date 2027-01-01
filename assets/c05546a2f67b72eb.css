@@ -165,3 +165,5 @@ ul.rp-list>li:has(a[href*="listing-skview-"]){border-top-color:#E2402B}ul.rp-lis
 .cx-spec .spec th{border-left:4px solid var(--cx)}
 .cx-spec .spec td,.cx-spec .spec th{border-bottom:1px solid color-mix(in srgb,var(--cx) 22%,#fff)}
 .mg-s{display:block;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:2px}
+
+.cx-more{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;color:#fff!important;text-decoration:none!important;background:#E8451C;box-shadow:0 3px 10px rgba(0,0,0,.12)}.cx-more span{font-weight:600;font-size:13px;opacity:.9}.cx-more:hover{filter:brightness(1.08)}.cx-more[href="complex-skview.html"]{background:#E2402B}.cx-more[href="complex-hillstate.html"]{background:#0B6B35}.cx-more[href="complex-ipark-xi.html"]{background:#D21F6E}.cx-more[href="complex-palucid.html"]{background:#1F5BB8}
