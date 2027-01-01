@@ -140,3 +140,27 @@ body{padding-left:248px}
 ul.rp-list>li{border-top:6px solid #E8451C;background:#fff}
 ul.rp-list>li:has(a[href*="listing-skview-"]){border-top-color:#E2402B}ul.rp-list>li:has(a[href*="listing-hillstate-"]){border-top-color:#0B6B35}ul.rp-list>li:has(a[href*="listing-ipark-xi-"]){border-top-color:#D21F6E}ul.rp-list>li:has(a[href*="listing-palucid-"]){border-top-color:#1F5BB8}
 #cx-presale .mk-t td{padding:8px 10px;border:1px solid #cfd4da}#cx-presale .mk-t th{border:1px solid #cfd4da;background:#f1f3f5;color:#374151}#cx-presale .mk-t td:last-child{font-weight:700;color:#111827}
+.ps{margin:0 0 24px;border:1px solid #e5e7eb;border-top:5px solid var(--cx);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06);overflow:hidden}
+.ps-h{padding:16px 18px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--cx) 8%,#fff),#fff)}
+.ps-h h2{margin:0 0 8px;font-size:20px;color:var(--cx)}
+.ps-bs{display:flex;flex-wrap:wrap;gap:6px}
+.ps-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--cx);color:#fff}
+.ps-badge+.ps-badge{background:#fff;color:var(--cx);border:1.5px solid var(--cx)}
+.ps-list{list-style:none;margin:0;padding:0}
+.ps-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #eef0f2}
+.ps-list li:nth-child(even){background:#fafbfc}
+.ps-l{display:flex;flex-direction:column;gap:2px;min-width:84px}
+.ps-l b{font-size:17px;color:#111827;white-space:nowrap}
+.ps-l span{font-size:13px;color:#6b7280}
+.ps-r{text-align:right;font-size:16px;font-weight:800;color:#111827;line-height:1.45}
+.ps-til{color:#9ca3af;font-weight:600;margin:0 2px}
+.ps-note{margin:0;padding:12px 18px 16px;border-top:1px solid #eef0f2;font-size:13px;line-height:1.7;color:#6b7280;background:#fafbfc}
+.cx-spec .spec{border:1px solid #e5e7eb;border-top:5px solid var(--cx);border-radius:14px;overflow:hidden;border-collapse:separate;border-spacing:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.cx-spec .spec th{background:#f6f7f9;color:#374151;white-space:nowrap;width:28%}
+.cx-spec .spec td{color:#111827;font-weight:600}
+.cx-spec .spec tr:last-child th,.cx-spec .spec tr:last-child td{border-bottom:0}
+.ps-l{border-left:4px solid var(--cx);padding-left:10px}
+.ps-list li{border-top:1px solid color-mix(in srgb,var(--cx) 22%,#fff)}
+.ps-h{border-bottom:2px solid var(--cx)}
+.cx-spec .spec th{border-left:4px solid var(--cx)}
+.cx-spec .spec td,.cx-spec .spec th{border-bottom:1px solid color-mix(in srgb,var(--cx) 22%,#fff)}
