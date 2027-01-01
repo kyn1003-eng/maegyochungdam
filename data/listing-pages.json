@@ -287,7 +287,7 @@
   "deposit": 5000,
   "rent": 230,
   "features": "보증금조정·에어컨4대·줄눈",
-  "active": true
+  "active": false
  },
  {
   "file": "report/listing-skview-137-35py-wolse-2026-12.html",
