@@ -176,3 +176,4 @@ ul.rp-list>li:has(a[href*="listing-skview-"]){border-top-color:#E2402B}ul.rp-lis
 .cx-jump a[href="#cx-presale"]::after{content:"일반분양 공고 기준"}
 .cx-jump a[href="#cx-mgmt"]::after{content:"평형별 월평균 추정"}
 .cx-jump a:hover{background:color-mix(in srgb,var(--cx,#E8451C) 7%,#fff)!important}
+#cx-guide,#cx-plans-il,#cx-presale,#cx-mgmt{scroll-margin-top:96px}
