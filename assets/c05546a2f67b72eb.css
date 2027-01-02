@@ -167,3 +167,12 @@ ul.rp-list>li:has(a[href*="listing-skview-"]){border-top-color:#E2402B}ul.rp-lis
 .mg-s{display:block;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:2px}
 
 .cx-more{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;color:#fff!important;text-decoration:none!important;background:#E8451C;box-shadow:0 3px 10px rgba(0,0,0,.12)}.cx-more span{font-weight:600;font-size:13px;opacity:.9}.cx-more:hover{filter:brightness(1.08)}.cx-more[href="complex-skview.html"]{background:#E2402B}.cx-more[href="complex-hillstate.html"]{background:#0B6B35}.cx-more[href="complex-ipark-xi.html"]{background:#D21F6E}.cx-more[href="complex-palucid.html"]{background:#1F5BB8}
+.cx-jump{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin:0 0 18px!important}
+.cx-jump a{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:74px;padding:14px 16px 14px 18px!important;border-radius:14px!important;background:#fff!important;color:var(--cx,#E8451C)!important;border:2px solid var(--cx,#E8451C);border-left-width:7px;box-shadow:0 3px 10px rgba(0,0,0,.07);text-align:left!important;font-size:17px!important;font-weight:800!important;position:relative}
+.cx-jump a::after{content:"";font-size:12.5px;font-weight:600;color:#6b7280}
+.cx-jump a::before{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:700;color:var(--cx,#E8451C);opacity:.8}
+.cx-jump a[href="#cx-guide"]::after{content:"동 위치 · 게이트 · 주변 시설"}
+.cx-jump a[href="#cx-plans-il"]::after{content:"평형별 방 크기"}
+.cx-jump a[href="#cx-presale"]::after{content:"일반분양 공고 기준"}
+.cx-jump a[href="#cx-mgmt"]::after{content:"평형별 월평균 추정"}
+.cx-jump a:hover{background:color-mix(in srgb,var(--cx,#E8451C) 7%,#fff)!important}
